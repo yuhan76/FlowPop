@@ -30,6 +30,7 @@ test('官网和 README 用同一条命令安装默认分支，只在命令旁提
   assert.ok(page.includes('<code>' + command + '</code>'));
   assert.equal(page.match(/<a[^>]+href="FlowPop\.zip" download/g)?.length, 1);
   assert.match(page, /class="quick-install">\s*<a [^>]+href="FlowPop\.zip" download/);
+  assert.match(page, /<a class="download"[^>]*aria-label="下载[^"]+"[^>]*>\s*<svg[^]*?<\/svg>\s*<\/a>/);
   assert.doesNotMatch(page, /复制命令|在 iTerm2 中安装/);
   assert.ok(JSON.parse(read('package.json')).files.includes('site/FlowPop.zip'));
 });

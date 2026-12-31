@@ -70,13 +70,11 @@ ol li:before{content:counter(step);position:absolute;top:1px;left:0;width:30px;h
 ol li:not(:last-child):after{content:"";position:absolute;top:38px;bottom:7px;left:15px;width:1px;background:#c9d8ef}
 h3{font-size:17px;margin-bottom:4px}
 dialog code,pre{font: .91em var(--mono)}
-.quick-install{display:flex;align-items:center;gap:16px;margin-top:clamp(14px,2.6dvh,30px);color:var(--paper);text-align:left}
-.download{display:flex;align-items:center;justify-content:center;gap:8px;flex:none;height:48px;padding:0 22px;background:var(--accent);border:1px solid #ffffff30;border-radius:11px;font-size:16px;font-weight:600;color:white}
-.download:hover{background:#2857bd}
+.quick-install{display:flex;align-items:center;gap:6px;margin-top:clamp(14px,2.6dvh,30px);color:var(--paper);text-align:left}
 .snippet{position:relative;justify-content:space-between;padding:5px 5px 5px 16px;gap:20px;background:#101620ab;border:1px solid #c5d8ef4d;border-radius:11px}
 .snippet code{font:500 15px var(--mono);user-select:all}
-.snippet button{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:7px;color:inherit}
-.snippet button:hover{background:#ffffff20}
+.download,.snippet button{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:7px;color:inherit}
+.download:hover,.snippet button:hover{background:#ffffff20}
 .copy-status:empty{display:none}
 .copy-status:not(:empty){position:absolute;bottom:calc(100% + 5px);right:0;font-size:12px;padding:4px 10px;border-radius:6px;background:#202e42;color:white;box-shadow:0 2px 6px #0003}
 dialog .snippet{margin-top:14px;background:#eaf0f7;border-color:var(--line)}
@@ -136,7 +134,6 @@ dialog li::marker{color:var(--accent)}
   .brand img{width:26px;height:26px}
   nav{font-size:14px;gap:20px}
   .demo{width:94vw}
-  .quick-install{gap:14px}
   .snippet{gap:12px}
   .snippet code{font-size:13px}
   .source{padding-inline:10px}
@@ -168,9 +165,7 @@ dialog li::marker{color:var(--accent)}
   .graph{padding-inline:2%}
   .chart{font-size:19px}
   .chart g[text-anchor]{font-size:19px}
-  .quick-install{gap:8px;margin-top:15px}
-  .download{height:42px;gap:5px;font-size:14px;padding:0 12px}
-  .download svg:not(.chart,.tangled){width:16px;height:16px}
+  .quick-install{margin-top:15px}
   .snippet{gap:6px;padding:4px 4px 4px 10px}
   .snippet code{font-size:clamp(11px,3.25vw,14px);overflow-wrap:anywhere}
   .snippet button{width:32px;height:32px}
@@ -188,8 +183,6 @@ dialog li::marker{color:var(--accent)}
 }
 @media(max-width:370px){
   nav{gap:12px;font-size:13px}
-  .download svg{display:none}
-  .download{padding:0 9px}
 }
 @media(max-height:740px) and (max-width:640px){
   .intro{padding-top:0}
@@ -210,10 +203,9 @@ dialog li::marker{color:var(--accent)}
   h1{font-size:min(5.4vw,24px);margin:3px auto 8px}
   h1 em{display:inline}
   .demo{margin-top:4px;padding-bottom:26px}
-  .quick-install{margin-top:6px;gap:12px}
+  .quick-install{margin-top:6px}
   .quick-install .snippet{padding-block:2px}
   .snippet button{height:30px}
-  .download{height:36px;font-size:14px}
   .hero footer{bottom:4px}
   .scenery{top:-10dvh}
   .pane-heading{height:32px}
