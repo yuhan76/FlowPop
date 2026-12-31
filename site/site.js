@@ -119,28 +119,28 @@ function drawLandscape() {
     ctx.fillStyle=c;
     ctx.fillRect(Math.round(x),Math.round(y),Math.round(a),Math.round(b));
   };
-  // 天际的霞光
+  // 天际的薄雾
   const sky = ctx.createLinearGradient(0,h*.12,0,h*.73);
-  sky.addColorStop(0,'#fffbf400');
-  sky.addColorStop(.42,'#fff2dd');
-  sky.addColorStop(1,'#ffb982');
+  sky.addColorStop(0,'#f8fafc00');
+  sky.addColorStop(.42,'#e4ebf3');
+  sky.addColorStop(1,'#b8c7d9');
   rect(0,0,w,h,sky);
   const mobile = innerWidth <= 640;
-  const sunX = w*(mobile ? .78 : .897), sunY=h*(mobile ? .243 : .216);
+  const sunX = w*(mobile ? .78 : .897), sunY=h*(mobile ? .219 : .216);
   const r=Math.round(Math.min(w*.041,h*.078));
   for(let y=-r;y<=r;y++){
     if(y>r*.15 && (y%4===0 || (y>r*.6 && y%4===1))) continue;
     const x=Math.round(Math.sqrt(r*r-y*y));
-    rect(sunX-x,sunY+y,x*2,1,y<0?'#ff7a35':'#ff9046');
+    rect(sunX-x,sunY+y,x*2,1,y<0?'#ff8859':'#ffad79');
   }
   function cloud(x,y,n) {
     for(let i=0;i<10;i++){
       const x0 = random()*n*.8;
       const height = Math.max(1, Math.round(Math.min(x0,n*.82-x0)*random()*.32));
-      rect(x+x0,y-height,random()*n*.24+1,height,'#ffe5c6');
+      rect(x+x0,y-height,random()*n*.24+1,height,'#d8e1ec');
     }
-    rect(x,y,n,1,'#ffe5c6');
-    rect(x+n*.4,y+3,n*.72,1,'#ffe6ca');
+    rect(x,y,n,1,'#d8e1ec');
+    rect(x+n*.4,y+3,n*.72,1,'#e1e8f1');
   }
   if (!mobile) {
   cloud(-8,h*.232,w*.127);
@@ -153,12 +153,12 @@ function drawLandscape() {
     for (const [dx,dy,len] of [[-4,-2,2],[-2,-1,2],[0,0,1],[1,-1,1],[2,-2,2]]) rect(x+dx*scale,y+dy*scale,len*scale,scale,c);
   }
   if(mobile) {
-    bird(w*.25,h*.338,1,'#e87e43');
-    bird(w*.33,h*.384,1,'#f29c58');
+    bird(w*.25,h*.338,1,'#71849d');
+    bird(w*.33,h*.384,1,'#a0afbf');
   } else {
-  bird(w*.08,h*.186,1,'#e87e43');
-  bird(w*.105,h*.16,1,'#f29c58');
-  bird(w*.125,h*.222,1,'#e87e43');
+  bird(w*.08,h*.186,1,'#71849d');
+  bird(w*.105,h*.16,1,'#a0afbf');
+  bird(w*.125,h*.222,1,'#71849d');
   }
   function tree(x,y,height,c) {
     const width = height*(.12+random()*.1);
@@ -197,16 +197,16 @@ function drawLandscape() {
     }
     return heights;
   }
-  ridge([[0,.33],[.055,.404],[.17,.303],[.35,.55],[.66,.55],[.796,.364],[.84,.416],[.947,.293],[1,.37]],'#ffdab1',0,'#ffe8c7');
-  ridge([[0,.42],[.09,.337],[.175,.454],[.24,.39],[.52,.64],[.75,.43],[.85,.49],[.91,.427],[1,.37]],'#ffbf87',0,'#ffcc9e');
-  ridge([[0,.365],[.115,.51],[.22,.448],[.46,.71],[.66,.55],[.855,.503],[.966,.405],[1,.43]],'#ffa76c',4);
-  ridge([[0,.5],[.063,.462],[.192,.626],[.49,.75],[.76,.65],[.86,.555],[.92,.6],[1,.476]],'#ff8749',7);
-  ridge([[0,.53],[.105,.675],[.248,.687],[.56,.86],[.828,.72],[.936,.57],[1,.605]],'#ee6731',12);
-  ridge([[0,.65],[.06,.7],[.21,.782],[.48,.88],[.835,.762],[.946,.698],[1,.59]],'#c94a21',20);
-  const ground=ridge([[0,.734],[.067,.793],[.183,.886],[.59,.96],[.867,.83],[.967,.717],[1,.695]],'#90381e',27);
+  ridge([[0,.33],[.055,.404],[.17,.303],[.35,.55],[.66,.55],[.796,.364],[.84,.416],[.947,.293],[1,.37]],'#c9d6e4',0,'#e2ebf4');
+  ridge([[0,.42],[.09,.337],[.175,.454],[.24,.39],[.52,.64],[.75,.43],[.85,.49],[.91,.427],[1,.37]],'#aebfd2',0,'#c4d2e1');
+  ridge([[0,.365],[.115,.51],[.22,.448],[.46,.71],[.66,.55],[.855,.503],[.966,.405],[1,.43]],'#90a5be',4);
+  ridge([[0,.5],[.063,.462],[.192,.626],[.49,.75],[.76,.65],[.86,.555],[.92,.6],[1,.476]],'#7088a4',7);
+  ridge([[0,.53],[.105,.675],[.248,.687],[.56,.86],[.828,.72],[.936,.57],[1,.605]],'#506883',12);
+  ridge([[0,.65],[.06,.7],[.21,.782],[.48,.88],[.835,.762],[.946,.698],[1,.59]],'#384d66',20);
+  const ground=ridge([[0,.734],[.067,.793],[.183,.886],[.59,.96],[.867,.83],[.967,.717],[1,.695]],'#253347',27);
   for (const [x,a] of [[.013,.26],[.055,.19],[.074,.135],[.118,.24],[.872,.21],[.926,.24],[.967,.18],[.995,.285]]) {
-    tree(Math.round(x*w),ground[Math.round(x*w)]+6,Math.round(h*a),'#90381e');
+    tree(Math.round(x*w),ground[Math.round(x*w)]+6,Math.round(h*a),'#253347');
   }
-  ridge([[0,.87],[.084,.9],[.21,.97],[.75,1],[.938,.886],[1,.84]],'#672d1e',10);
+  ridge([[0,.87],[.084,.9],[.21,.97],[.75,1],[.938,.886],[1,.84]],'#161e2b',10);
 }
 new ResizeObserver(drawLandscape).observe(landscape);
