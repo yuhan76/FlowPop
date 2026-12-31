@@ -32,7 +32,7 @@
       <button aria-controls="install" aria-haspopup="dialog">安装指南</button>
       <button aria-controls="faq" aria-haspopup="dialog">常见问题</button>
     </nav>
-    <a class="btn black" href="FlowPop-0.7.0.zip" download><svg><use href="#download"/></svg>下载插件</a>
+    <a class="btn black" href="FlowPop.zip" download><svg><use href="#download"/></svg>下载插件</a>
   </div>
 </header>
 <main>
@@ -40,7 +40,7 @@
     <div class="intro">
       <h1>让 Codex CLI 的流程图<wbr><em>清晰可读<svg aria-hidden="true" viewBox="0 0 273 18" preserveAspectRatio="none"><path d="M3 14Q73 1 199 4Q245 5 269 11Q178 5 53 13L14 16L19 13Z" fill="currentColor"/></svg></em></h1>
       <div class="actions">
-        <a class="btn orange" href="FlowPop-0.7.0.zip" download><svg><use href="#apple"/></svg>下载 FlowPop</a>
+        <a class="btn orange" href="FlowPop.zip" download><svg><use href="#apple"/></svg>下载 FlowPop</a>
       </div>
     </div>
     <div id="demo" class="demo">
@@ -162,7 +162,9 @@
           </div>
         </div>
       </div>
+      <div class="snippet"><code>npx github:yuhan76/FlowPop</code><button aria-label="复制安装命令" title="复制安装命令"><svg><use href="#copy"/></svg></button><span class="copy-status" role="status"></span></div>
     </div>
+    <footer>Hangzhou Yuhan Technology Co., Ltd.</footer>
   </section>
 </main>
 <dialog id="install" aria-labelledby="install-title">
@@ -170,11 +172,10 @@
   <div class="dialog-body">
     <ol>
       <li><h3>检查本机环境</h3><p>使用 macOS 和默认路径安装的 iTerm2。需要支持插件与 Hooks 的 Codex CLI、Node.js 20+、npm，以及带 Swift 和 Python 3 的 Xcode 命令行工具。</p></li>
-      <li><h3>安装 FlowPop</h3><p>在 iTerm2 里运行下方命令。也可以下载并解压安装包，在解压后的文件夹中运行 <code>./install.sh</code>，并保留该文件夹。</p>
-        <div class="snippet"><code>npx github:yuhan76/FlowPop#v0.7.0</code><button aria-label="复制安装命令" title="复制安装命令"><svg><use href="#copy"/></svg></button></div><div class="copy-status" role="status"></div></li>
+      <li id="install-command"><h3>安装 FlowPop</h3><p>在 iTerm2 里运行下方命令，即可安装或更新到最新版。也可以下载并解压安装包，在解压后的文件夹中运行 <code>./install.sh</code>，并保留该文件夹。</p></li>
       <li><h3>首次授权</h3><p>新开 Codex 会话并输入 <code>/hooks</code>，核对并信任 <code>mermaid-preview@mermaid-local</code> 的 SessionStart 和 Stop。按提示允许插件控制 iTerm2 和使用 Python API。</p></li>
     </ol>
-    <a class="btn orange" href="FlowPop-0.7.0.zip" download><svg><use href="#apple"/></svg>下载 FlowPop</a>
+    <a class="btn orange" href="FlowPop.zip" download><svg><use href="#apple"/></svg>下载 FlowPop</a>
   </div>
 </dialog>
 <dialog id="faq" aria-labelledby="faq-title">

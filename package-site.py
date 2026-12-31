@@ -10,7 +10,7 @@ os.chdir(Path(__file__).resolve().parent)
 base = Path('plugins/mermaid-preview')
 version = json.loads((base / '.codex-plugin/plugin.json').read_text())['version']
 assert json.loads(Path('package.json').read_text())['version'] == version
-archive = Path(f'site/FlowPop-{version}.zip')
+archive = Path('site/FlowPop.zip')
 files = [Path(p) for p in ['.agents/plugins/marketplace.json', 'install.sh', 'iterm-integration.sh',
                           'codex-mermaid', 'watch.py', 'resume.mjs', 'history.mjs',
                           'test/example.md', 'test/preview.test.mjs']]
@@ -25,8 +25,6 @@ with ZipFile(archive, 'w', ZIP_DEFLATED) as package:
     package.writestr('FlowPop/README.md', readme)
     package.write('site/example.png', 'FlowPop/example.png')
 page = Path('site/index.html')
-text = re.sub(r'FlowPop-\d+\.\d+\.\d+\.zip', archive.name, page.read_text())
-page.write_text(re.sub(r'v\d+\.\d+\.\d+', 'v' + version, text))
 with ZipFile(archive) as package:
     assert package.testzip() is None
     assert package.getinfo('FlowPop/install.sh').external_attr >> 16 & 0o111

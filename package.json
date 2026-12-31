@@ -6,5 +6,5 @@
   "os": ["darwin"],
   "engines": { "node": ">=20" },
   "bin": { "flowpop": "flowpop.mjs" },
-  "files": ["flowpop.mjs", "site/FlowPop-*.zip"]
+  "files": ["flowpop.mjs", "site/FlowPop.zip"]
 }

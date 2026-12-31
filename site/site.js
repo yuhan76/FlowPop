@@ -20,19 +20,23 @@ for (const button of document.querySelectorAll('[aria-haspopup="dialog"]')) {
     if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dialog.close();
   };
 }
-$('.snippet button').onclick = async () => {
-  const code = $('.snippet code');
-  const status = $('.copy-status');
-  try {
-    await navigator.clipboard.writeText(code.textContent);
-    status.textContent = '已复制';
-  } catch {
-    const selection = getSelection();
-    selection.selectAllChildren(code);
-    status.textContent = document.execCommand('copy') ? '已复制' : '已选中，请手动复制';
-  }
-  setTimeout(() => status.textContent = '', 2500);
-};
+$('#install-command').append($('.demo .snippet').cloneNode(true));
+for (const snippet of document.querySelectorAll('.snippet')) {
+  const code = $('code', snippet);
+  const status = $('.copy-status', snippet);
+  let timeout;
+  $('button', snippet).onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      status.textContent = '已复制';
+    } catch {
+      getSelection().selectAllChildren(code);
+      status.textContent = document.execCommand('copy') ? '已复制' : '已选中，请手动复制';
+    }
+    clearTimeout(timeout);
+    timeout = setTimeout(() => status.textContent = '', 2000);
+  };
+}
 
 function openPreview(open) {
   terminal.classList.toggle('closed', !open);

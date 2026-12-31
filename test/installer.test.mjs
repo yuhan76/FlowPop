@@ -14,10 +14,20 @@ test('npm 入口与下载包版本一致，安装时不覆盖同名目录', t =>
   mkdirSync(target, { recursive: true });
   const options = { cwd, env: { ...process.env, HOME: home }, encoding: 'utf8' };
   assert.equal(execFileSync(process.execPath, ['flowpop.mjs', '--version'], options).trim(), version);
-  const zip = 'site/FlowPop-' + version + '.zip';
+  const zip = 'site/FlowPop.zip';
   assert.equal(execFileSync('unzip', ['-p', zip, 'FlowPop/install.sh'], options), readFileSync(new URL('install.sh', cwd), 'utf8'));
   const blocked = spawnSync(process.execPath, ['flowpop.mjs'], options);
   assert.equal(blocked.status, 1);
   assert.match(blocked.stderr, /目录已被占用/);
   assert.deepEqual(readdirSync(target), []);
+});
+
+test('官网和 README 用同一条命令安装默认分支，下载链接不锁定版本', () => {
+  const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+  const command = 'npx github:yuhan76/FlowPop';
+  const page = read('site/index.html');
+  assert.ok(read('README.md').split('\n').includes(command));
+  assert.ok(page.includes('<code>' + command + '</code>'));
+  assert.ok(page.includes('href="FlowPop.zip" download'));
+  assert.ok(JSON.parse(read('package.json')).files.includes('site/FlowPop.zip'));
 });

@@ -16,7 +16,7 @@ if (args.length === 1 && args[0] === '--version') {
   // iTerm2 会在重启时重新运行 watch.py，不能引用 npx 的临时目录。
   const base = join(homedir(), '.local', 'share');
   const root = join(base, 'FlowPop');
-  const archive = fileURLToPath(new URL('site/FlowPop-' + version + '.zip', import.meta.url));
+  const archive = fileURLToPath(new URL('site/FlowPop.zip', import.meta.url));
   if (existsSync(root) && !existsSync(join(root, 'plugins/mermaid-preview/.codex-plugin/plugin.json'))) {
     console.error('目录已被占用，无法安装到 ' + root);
     process.exit(1);

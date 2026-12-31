@@ -2,16 +2,16 @@
 
 在 macOS 的 iTerm2 里运行 Codex CLI。插件在右侧分屏展示当前会话的 Mermaid 图。生成新图时自动更新同一个分屏，可以点击历史图重新查看。普通回复保留上一次的图。左侧 Codex 原文和宽度提示不变。
 
-![Codex CLI 0.180.0 与 iTerm2 3.7.10 实测，左侧为本地模拟回复，右侧为插件预览](preview.png)
+![Codex CLI 与 iTerm2 实测，左侧为本地模拟回复，右侧为插件预览](preview.png)
 
 ## 一次安装
 
 需要 Node.js 20+、npm、支持本地插件及 SessionStart 和 Stop 钩子的 Codex CLI、默认安装路径的 iTerm2，以及包含 Swift 编译器和 Python 3 的 Xcode 命令行工具。渲染使用 macOS 自带的 WebKit，无需 Chrome。请直接在 iTerm2 中使用，暂不支持 tmux、SSH 远端和其他终端。
 
-在 iTerm2 中运行一条命令，从 GitHub 安装。
+在 iTerm2 中运行以下命令，安装或更新到 GitHub 默认分支上的最新代码。
 
 ```sh
-npx github:yuhan76/FlowPop#v0.7.0
+npx github:yuhan76/FlowPop
 ```
 
 安装目录为 `~/.local/share/FlowPop`。也可以在下载的 ZIP 解压目录或 Git 仓库里运行 `./install.sh`，这种方式请保留原目录，并把下文中的安装路径替换成该目录。同一台机器只需选择一种安装方式。
@@ -33,7 +33,7 @@ npx github:yuhan76/FlowPop#v0.7.0
 
 ## 普通 Codex 会话里手动查看历史图
 
-在 Codex CLI 0.180.0 中，恢复会话后首次发送消息才会触发 SessionStart。此时插件会读取当前会话已有的助手回复。只打开历史会话时，可直接在 **Codex 输入框** 中执行以下命令，开头的 `!` 不能省略。这条命令不调用模型，也可以在关闭预览后重新打开。
+部分 Codex CLI 环境在恢复会话后首次发送消息时才会触发 SessionStart。此时插件会读取当前会话已有的助手回复。只打开历史会话时，可直接在 **Codex 输入框** 中执行以下命令，开头的 `!` 不能省略。这条命令不调用模型，也可以在关闭预览后重新打开。
 
 ```text
 !~/.local/share/FlowPop/history.mjs
@@ -82,7 +82,7 @@ PLUGIN_DATA="$PWD/.scratch/demo" node --input-type=module -e '
 '
 ```
 
-如果手动预览正常但 Codex 没有触发，请检查 `/hooks` 的信任状态，以及启动 Codex 的 Shell 中能否执行 `node -v`。插件安装后使用 Codex 缓存的副本，升级后请重新运行 `./install.sh` 并在新会话检查 `/hooks`。
+如果手动预览正常但 Codex 没有触发，请检查 `/hooks` 的信任状态，以及启动 Codex 的 Shell 中能否执行 `node -v`。插件安装后使用 Codex 缓存的副本，用 npx 安装时，重新运行上方安装命令即可更新。用源码安装时，先更新安装目录中的文件，再运行 `./install.sh`。更新后请在新会话检查 `/hooks`。
 
 ## 卸载
 
