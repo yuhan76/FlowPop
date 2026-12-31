@@ -126,7 +126,7 @@ function drawLandscape() {
   sky.addColorStop(1,'#ffb982');
   rect(0,0,w,h,sky);
   const mobile = innerWidth <= 640;
-  const sunX = w*(mobile ? .78 : .866), sunY=h*(mobile ? .243 : .216);
+  const sunX = w*(mobile ? .78 : .897), sunY=h*(mobile ? .243 : .216);
   const r=Math.round(Math.min(w*.041,h*.078));
   for(let y=-r;y<=r;y++){
     if(y>r*.15 && (y%4===0 || (y>r*.6 && y%4===1))) continue;
@@ -145,7 +145,7 @@ function drawLandscape() {
   if (!mobile) {
   cloud(-8,h*.232,w*.127);
   cloud(w*.147,h*.314,w*.067);
-  cloud(w*.919,h*.19,w*.097);
+  cloud(w*.948,h*.19,w*.097);
   cloud(w*.753,h*.354,w*.101);
   cloud(-5,h*.369,w*.154);
   }
@@ -156,9 +156,9 @@ function drawLandscape() {
     bird(w*.25,h*.338,1,'#e87e43');
     bird(w*.33,h*.384,1,'#f29c58');
   } else {
-  bird(w*.116,h*.186,1,'#e87e43');
-  bird(w*.14,h*.16,1,'#f29c58');
-  bird(w*.158,h*.222,1,'#e87e43');
+  bird(w*.08,h*.186,1,'#e87e43');
+  bird(w*.105,h*.16,1,'#f29c58');
+  bird(w*.125,h*.222,1,'#e87e43');
   }
   function tree(x,y,height,c) {
     const width = height*(.12+random()*.1);

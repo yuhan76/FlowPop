@@ -15,28 +15,20 @@ svg.icons:not(.chart){position:absolute;width:0;height:0}
 ::selection{background:#ffc698;color:#23180e}
 .nav{width:min(1140px,88%);margin-inline:auto}
 header{position:relative;z-index:2}
-.nav,.identity,.brand,nav,.btn,.actions,.titlebar,.pane-heading,.pane-heading b,.snippet{display:flex;align-items:center}
+.nav,.identity,.brand,nav,.titlebar,.pane-heading,.pane-heading b,.snippet{display:flex;align-items:center}
 .nav{height:var(--nav);justify-content:space-between}
 .github{display:grid;place-items:center;width:44px;height:44px;position:relative;margin-left:17px}
 .github::before{content:"";position:absolute;left:0;height:19px;border-left:1px solid #d7d2c9}
 .github:hover{opacity:.7}
 .brand{font-size:26px;font-weight:740;letter-spacing:-1.35px;gap:9px;line-height:1.2}
-nav{gap:42px;font-size:15px;font-weight:500;position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
+nav{gap:42px;font-size:15px;font-weight:500;white-space:nowrap}
 nav button:hover{color:var(--accent)}
-.btn{justify-content:center;line-height:1;gap:9px;font-weight:590;border-radius:11px;height:clamp(42px,5.5dvh,51px);padding:0 25px;transition:transform .2s,background .2s,box-shadow .2s;white-space:nowrap}
-.btn:hover{transform:translateY(-2px)}
-.btn:active{transform:translateY(1px)}
-.black{color:white;background:#211f1d;font-size:14px;height:40px;padding:0 18px;border-radius:9px;gap:8px}
-.black:hover{background:#403b38}
-.black svg:not(.chart,.tangled),.snippet svg:not(.chart,.tangled){width:17px;height:17px}
+.snippet svg:not(.chart,.tangled){width:17px;height:17px}
 .hero{position:relative;isolation:isolate;overflow:clip;text-align:center}
 .intro{position:relative;z-index:1;padding:clamp(10px,calc(9dvh - 53px),80px) 20px 0}
-h1{word-spacing:.05em;font-weight:760;letter-spacing:-.035em;font-size:clamp(38px,min(5vw,7.4dvh),75px);line-height:1.22;margin:2.1dvh 0 2dvh;color:#1e1c1b}
+h1{word-spacing:.05em;font-weight:760;letter-spacing:-.035em;font-size:clamp(30px,min(4.65vw,7.4dvh),75px);line-height:1.22;margin:2.1dvh 0 2dvh;color:#1e1c1b}
 h1 em{font-style:normal;position:relative;color:var(--accent);white-space:nowrap;margin-left:.075em}
 h1 em svg:not(.chart,.tangled){position:absolute;bottom:-.13em;width:101%;height:.23em;left:0;stroke:none}
-.actions{justify-content:center;margin-top:2.6dvh}
-.orange{background:var(--accent);color:white;box-shadow:inset 0 0 0 1px #d8491521,0 3px 5px #de561522,0 1px 2px #90331712}
-.orange:hover{background:#ec4912;box-shadow:0 6px 12px #f55f2033}
 .scenery{position:absolute;top:max(-32dvh,-26vw);bottom:0;left:50%;transform:translateX(-50%);width:100vw;z-index:-1;pointer-events:none}
 canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 .demo{width:min(1120px,82vw,125dvh);margin:4.4dvh auto 0;position:relative;padding-bottom:3dvh;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center}
@@ -78,13 +70,19 @@ ol li:before{content:counter(step);position:absolute;top:1px;left:0;width:30px;h
 ol li:not(:last-child):after{content:"";position:absolute;top:38px;bottom:7px;left:15px;width:1px;background:#f0d7c6}
 h3{font-size:17px;margin-bottom:4px}
 dialog code,pre{font: .91em var(--mono)}
-.snippet{position:relative;background:#202024;color:white;border-radius:10px;justify-content:space-between;gap:10px;padding:12px 16px 12px 18px;margin-top:14px}
-.snippet button{color:#ddd;display:grid;place-items:center;width:30px;height:30px;border-radius:6px;flex:none}
-.snippet button:hover{background:#ffffff22}
+.quick-install{display:flex;align-items:center;gap:26px;margin-top:clamp(14px,2.6dvh,30px);color:var(--paper);text-align:left}
+.install-label{display:grid;gap:2px;line-height:1.4;text-shadow:0 1px 3px #401a16a1}
+.install-label strong{font-size:17px}
+.install-label span{font-size:13px;color:#ffebdf}
+.snippet{position:relative;justify-content:space-between;padding:5px 5px 5px 16px;gap:20px;background:#351c1899;border:1px solid #ffebd74d;border-radius:11px}
+.snippet code{font:500 15px var(--mono);user-select:all}
+.snippet button{display:flex;align-items:center;gap:6px;flex:none;padding:0 13px;height:36px;border-radius:7px;background:var(--paper);color:var(--ink);font-size:14px;font-weight:600}
+.snippet button:hover{background:#ffe2cb}
+.copy-status:empty{display:none}
 .copy-status:not(:empty){position:absolute;bottom:calc(100% + 5px);right:0;font-size:12px;padding:4px 10px;border-radius:6px;background:#242327;color:white;box-shadow:0 2px 6px #0003}
-.demo .snippet{flex:none;padding:7px 10px 7px 18px;gap:16px;margin-top:clamp(12px,2.3dvh,26px);border:1px solid #ffffff36;box-shadow:0 5px 15px #30120f33}
-.demo .snippet::before{content:"$";color:#ff945a;font:600 16px var(--mono);margin-right:-7px}
-.demo .snippet code{font:500 clamp(12px,1.25vw,16px) var(--mono)}
+dialog .snippet{margin-top:14px;background:#f6ede3;border-color:var(--line)}
+dialog .snippet button{background:#262323;color:white}
+dialog .snippet button:hover{background:#48423e}
 .hero footer{position:absolute;bottom:14px;right:2vw;color:#ffe7d9;font-size:12px;line-height:1.4}
 summary{list-style:none;font-size:16px;font-weight:550;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:15px 0}
 summary::-webkit-details-marker{display:none}
@@ -114,7 +112,6 @@ dialog h2{font-size:24px;letter-spacing:-.04em}
 details:last-child{border-bottom:none}
 dialog ul{margin:0;padding-left:18px}
 dialog li::marker{color:var(--accent)}
-dialog .btn{margin-top:26px;height:45px;font-size:15px}
 @media(max-height:860px){
   .source .code{margin:10px 0 0}
   .request{padding-block:5px}
@@ -130,7 +127,7 @@ dialog .btn{margin-top:26px;height:45px;font-size:15px}
   .nav{width:91%}
   nav{gap:26px}
 }
-@media(max-width:900px){
+@media(max-width:1140px){
   .demo{padding-bottom:36px}
   .hero footer{bottom:10px;right:4vw;font-size:11px}
 }
@@ -139,16 +136,16 @@ dialog .btn{margin-top:26px;height:45px;font-size:15px}
   .github{margin-left:8px;width:36px}
   .github img{width:21px;height:21px}
   .brand img{width:26px;height:26px}
-  .nav .btn{display:none}
-  nav{position:static;transform:none;font-size:14px;gap:20px}
-  .btn{padding:0 18px;font-size:15px;height:46px}
+  nav{font-size:14px;gap:20px}
   .demo{width:94vw}
+  .quick-install{gap:14px}
+  .snippet{gap:12px}
+  .snippet code{font-size:13px}
   .source{padding-inline:10px}
   .request{padding:6px;gap:6px}
 }
 @media(max-height:700px){
   .intro{padding-top:4px}
-  .actions{margin-top:14px}
   h1{margin:10px 0 12px}
   .demo{margin-top:3dvh;width:min(92vw,960px)}
   .pane-heading{height:36px}
@@ -159,7 +156,6 @@ dialog .btn{margin-top:26px;height:45px;font-size:15px}
   .intro{padding:3dvh 14px 0}
   h1{font-size:clamp(27px,8.5vw,43px);letter-spacing:-.045em;line-height:1.22}
   h1 em{display:block;width:fit-content;margin:3px auto 0}
-  .btn{font-size:14px;height:44px;padding:0 15px;gap:6px}
   .demo{margin-top:7.5dvh;width:min(92%,480px)}
   .scenery{top:-23dvh}
   .terminal{border-width:3px;border-radius:13px;max-height:540px}
@@ -174,10 +170,14 @@ dialog .btn{margin-top:26px;height:45px;font-size:15px}
   .graph{padding-inline:2%}
   .chart{font-size:19px}
   .chart g[text-anchor]{font-size:19px}
-  .snippet code{font-size:12px;overflow-wrap:anywhere}
-  .snippet{padding:9px;gap:4px}
-  .demo .snippet{gap:10px;padding:4px 6px 4px 12px}
-  .demo .snippet::before{margin-right:0}
+  .quick-install{display:grid;gap:8px;width:100%;margin-top:15px}
+  .install-label{display:flex;justify-content:center;align-items:baseline;gap:10px}
+  .install-label strong{font-size:15px}
+  .install-label span{font-size:12px}
+  .snippet{gap:6px;padding:4px 4px 4px 10px}
+  .snippet code{font-size:clamp(11px,3.25vw,14px);overflow-wrap:anywhere}
+  .snippet button{font-size:12px;padding:0 9px;height:32px}
+  .snippet svg:not(.chart,.tangled){width:14px;height:14px}
   dialog form{margin-inline:18px;padding-block:14px 12px}
   dialog h2{font-size:21px}
   .dialog-body,.questions{padding-inline:18px}
@@ -186,9 +186,12 @@ dialog .btn{margin-top:26px;height:45px;font-size:15px}
   dialog p{font-size:14px}
   .questions pre{font-size:12px}
 }
+@media(max-width:500px){
+  dialog .snippet{flex-direction:column;padding:9px 6px 6px;gap:9px}
+  dialog .snippet button{width:100%;justify-content:center}
+}
 @media(max-width:370px){
   nav{gap:12px;font-size:13px}
-  .btn{padding-inline:11px}
 }
 @media(max-height:740px) and (max-width:640px){
   .intro{padding-top:0}
@@ -199,21 +202,21 @@ dialog .btn{margin-top:26px;height:45px;font-size:15px}
   .request{display:none}
   .intro{padding-top:0}
   h1{font-size:clamp(25px,5dvh,32px)}
-  .actions .btn{height:38px}
   .panes{--code-size:11px}
 }
 @media(max-height:500px){
   :root{--nav:47px;--title:32px}
-  .actions{display:none}
-  .nav .btn{display:flex;font-size:12px;height:31px;padding:0 12px}
-  .nav .btn svg:not(.chart,.tangled){display:none}
   .brand{font-size:18px}
   .brand img{width:21px;height:21px}
   nav{gap:10px;font-size:12px}
   h1{font-size:min(5.4vw,24px);margin:3px auto 8px}
   h1 em{display:inline}
   .demo{margin-top:4px;padding-bottom:26px}
-  .demo .snippet{margin-top:6px;padding-block:1px}
+  .quick-install{margin-top:6px;gap:12px}
+  .quick-install .snippet{padding-block:2px}
+  .snippet button{height:30px}
+  .install-label strong{font-size:14px}
+  .install-label span{font-size:11px}
   .hero footer{bottom:4px}
   .scenery{top:-10dvh}
   .pane-heading{height:32px}
