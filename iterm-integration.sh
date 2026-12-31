@@ -34,7 +34,7 @@ if [[ "$(/usr/bin/osascript -e 'application id "com.googlecode.iterm2" is runnin
     if [[ -s "$pidfile" ]]; then
       pid=$(cat "$pidfile")
       if [[ "$pid" =~ ^[0-9]+$ ]] && [[ "$(ps -ww -p "$pid" -o command=)" == *" -IB $PWD/watch.py "* ]]; then
-        echo '已启用 iTerm2 历史 Mermaid 点击预览。'
+        echo 'You can now Cmd-click Mermaid diagrams in past Codex sessions to preview them in iTerm2.'
         exit 0
       fi
     fi
