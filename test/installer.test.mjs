@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { cpSync, realpathSync, writeFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -15,7 +15,9 @@ test('npm 入口与下载包版本一致，安装时不覆盖同名目录', t =>
   const options = { cwd, env: { ...process.env, HOME: home }, encoding: 'utf8' };
   assert.equal(execFileSync(process.execPath, ['flowpop.mjs', '--version'], options).trim(), version);
   const zip = 'site/FlowPop.zip';
-  assert.equal(execFileSync('unzip', ['-p', zip, 'FlowPop/install.sh'], options), readFileSync(new URL('install.sh', cwd), 'utf8'));
+  for (const file of ['install.sh', 'register.mjs', 'iterm-integration.sh']) {
+    assert.equal(execFileSync('unzip', ['-p', zip, 'FlowPop/' + file], options), readFileSync(new URL(file, cwd), 'utf8'));
+  }
   const blocked = spawnSync(process.execPath, ['flowpop.mjs'], options);
   assert.equal(blocked.status, 1);
   assert.match(blocked.stderr, /目录已被占用/);
@@ -33,4 +35,38 @@ test('官网和 README 用同一条命令安装默认分支，只在安装指南
   assert.match(page.match(/<dialog id="install"[^]*?<\/dialog>/)[0], /href="FlowPop\.zip" download/);
   assert.doesNotMatch(page, /复制命令|在 iTerm2 中安装/);
   assert.ok(JSON.parse(read('package.json')).files.includes('site/FlowPop.zip'));
+});
+
+test('本地市场迁移保留旧目录，重装幂等，失败回滚，拒绝替换共享市场', t => {
+  if (spawnSync('codex', ['--version']).error?.code === 'ENOENT') return t.skip('需本机 Codex CLI');
+  const home = realpathSync(mkdtempSync(join(tmpdir(), 'flowpop-test-')));
+  t.after(() => rmSync(home, { recursive: true, force: true }));
+  const env = { ...process.env, HOME: home, CODEX_HOME: join(home, 'state') };
+  mkdirSync(env.CODEX_HOME);
+  const old = join(home, '源码 目录');
+  const root = join(home, 'FlowPop');
+  const manifest = '.agents/plugins/marketplace.json';
+  for (const dir of [old, root]) {
+    for (const item of [manifest, 'plugins/mermaid-preview/.codex-plugin', 'plugins/mermaid-preview/hooks', 'register.mjs']) {
+      cpSync(new URL('../' + item, import.meta.url), join(dir, item), { recursive: true });
+    }
+    writeFileSync(join(dir, 'iterm-integration.sh'), '#!/bin/sh\nprintf "%s" "$1" > previous\n', { mode: 0o755 });
+  }
+  const install = cwd => spawnSync(process.execPath, ['register.mjs'], { cwd, env, encoding: 'utf8' });
+  const current = () => JSON.parse(execFileSync('codex', ['plugin', 'list', '-m', 'mermaid-local', '--json'], { cwd: home, env })).installed[0].marketplaceSource.source;
+  for (const [cwd, previous] of [[old, ''], [root, old], [root, '']]) {
+    const result = install(cwd);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(current(), cwd);
+    assert.equal(readFileSync(join(cwd, 'previous'), 'utf8'), previous);
+  }
+  const file = join(old, manifest);
+  const data = JSON.parse(readFileSync(file));
+  writeFileSync(file, JSON.stringify({ ...data, name: 'mermaid-local', plugins: [] }));
+  assert.notEqual(install(old).status, 0);
+  assert.equal(current(), root);
+  data.plugins.push({ ...data.plugins[0], name: 'another-plugin' });
+  writeFileSync(join(root, manifest), JSON.stringify(data));
+  assert.match(install(old).stderr, /已保留原配置/);
+  assert.equal(current(), root);
 });

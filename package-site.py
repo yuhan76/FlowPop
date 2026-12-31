@@ -11,7 +11,7 @@ base = Path('plugins/mermaid-preview')
 version = json.loads((base / '.codex-plugin/plugin.json').read_text())['version']
 assert json.loads(Path('package.json').read_text())['version'] == version
 archive = Path('site/FlowPop.zip')
-files = [Path(p) for p in ['.agents/plugins/marketplace.json', 'install.sh', 'iterm-integration.sh',
+files = [Path(p) for p in ['.agents/plugins/marketplace.json', 'install.sh', 'register.mjs', 'iterm-integration.sh',
                           'GUIDE.md', 'codex-mermaid', 'watch.py', 'resume.mjs', 'history.mjs',
                           'test/example.md', 'test/preview.test.mjs']]
 files.extend(base / p for p in ['.codex-plugin/plugin.json', 'package.json', 'package-lock.json',

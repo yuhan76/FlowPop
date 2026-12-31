@@ -6,9 +6,13 @@ home="${CODEX_HOME:-$HOME/.codex}"
 pidfile="$home/plugins/data/mermaid-preview-mermaid-local/watch.pid"
 if [[ -f "$pidfile" ]]; then
   pid=$(cat "$pidfile")
-  if [[ "$pid" =~ ^[0-9]+$ ]] && [[ "$(ps -ww -p "$pid" -o command=)" == *" -IB $PWD/watch.py "* ]]; then
-    kill "$pid"
-    sleep 0.2
+  if [[ "$pid" =~ ^[1-9][0-9]*$ ]]; then
+    command_line=$(ps -ww -p "$pid" -o command= || true)
+    if [[ "$command_line" == *" -IB $PWD/watch.py "* ]] ||
+       [[ "${1:-}" = /* && "$command_line" == *" -IB $1/watch.py "* ]]; then
+      kill "$pid"
+      sleep 0.2
+    fi
   fi
 fi
 if [[ "${1:-}" == --remove ]]; then
