@@ -88,7 +88,7 @@ function playScene(mode) {
   ], {delay:3550,duration:510,easing:'ease-out'});
   if (raw) track($('.active'), [
     {backgroundColor:'transparent',borderColor:'transparent'},
-    {backgroundColor:'#fa7b2a26',borderColor:'#ff803a'}
+    {backgroundColor:'#649fff38',borderColor:'#80b7ff'}
   ], {delay:3340,duration:240});
   const split = [
     {offset:at(3790),easing:'cubic-bezier(.2,.8,.2,1)'},
@@ -131,7 +131,7 @@ function drawLandscape() {
   for(let y=-r;y<=r;y++){
     if(y>r*.15 && (y%4===0 || (y>r*.6 && y%4===1))) continue;
     const x=Math.round(Math.sqrt(r*r-y*y));
-    rect(sunX-x,sunY+y,x*2,1,y<0?'#ff8859':'#ffad79');
+    rect(sunX-x,sunY+y,x*2,1,y<0?'#87afed':'#adcafa');
   }
   function cloud(x,y,n) {
     for(let i=0;i<10;i++){
