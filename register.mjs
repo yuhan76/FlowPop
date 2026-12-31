@@ -4,10 +4,11 @@ import { join } from 'node:path';
 
 const root = process.cwd();
 const market = 'mermaid-local';
-const codex = (...args) => execFileSync('codex', ['plugin', ...args], { stdio: 'inherit' });
+const cli = process.argv[2] || 'codex';
+const codex = (...args) => execFileSync(cli, ['plugin', ...args], { stdio: 'inherit' });
 
 function previousRoot() {
-  const list = spawnSync('codex', ['plugin', 'marketplace', 'list', '--json'], { encoding: 'utf8' });
+  const list = spawnSync(cli, ['plugin', 'marketplace', 'list', '--json'], { encoding: 'utf8' });
   // 旧版 CLI 或其他市场损坏时只尝试正常添加，交由 Codex 拒绝冲突。
   if (list.status !== 0) return;
   const entry = JSON.parse(list.stdout).marketplaces.find(m => m.name === market);

@@ -15,7 +15,7 @@ test('npm 入口与下载包版本一致，安装时不覆盖同名目录', t =>
   const options = { cwd, env: { ...process.env, HOME: home }, encoding: 'utf8' };
   assert.equal(execFileSync(process.execPath, ['flowpop.mjs', '--version'], options).trim(), version);
   const zip = 'site/FlowPop.zip';
-  for (const file of ['install.sh', 'register.mjs', 'iterm-integration.sh', 'plugins/mermaid-preview/hooks/iterm_bridge.py']) {
+  for (const file of ['install.sh', 'find-codex.sh', 'codex-mermaid', 'register.mjs', 'iterm-integration.sh', 'plugins/mermaid-preview/hooks/iterm_bridge.py']) {
     assert.equal(execFileSync('unzip', ['-p', zip, 'FlowPop/' + file], options), readFileSync(new URL(file, cwd), 'utf8'));
   }
   const blocked = spawnSync(process.execPath, ['flowpop.mjs'], options);
@@ -35,6 +35,21 @@ test('官网和 README 用同一条命令安装默认分支，只在安装指南
   assert.match(page.match(/<dialog id="install"[^]*?<\/dialog>/)[0], /href="FlowPop\.zip" download/);
   assert.doesNotMatch(page, /复制命令|在 iTerm2 中安装/);
   assert.ok(JSON.parse(read('package.json')).files.includes('site/FlowPop.zip'));
+});
+
+test('安装和启动共用 Codex 路径，优先 PATH，再找用户目录和独立安装包', t => {
+  const cwd = new URL('../', import.meta.url);
+  const home = mkdtempSync(join(tmpdir(), 'FlowPop 安装 '));
+  t.after(() => rmSync(home, { recursive: true, force: true }));
+  const env = { ...process.env, HOME: home, CODEX_HOME: join(home, 'state'), PATH: join(home, 'bin') };
+  for (const dir of ['state/packages/standalone/current/bin', '.local/bin', 'bin']) {
+    const cli = join(home, dir, 'codex');
+    mkdirSync(join(home, dir), { recursive: true });
+    writeFileSync(cli, '#!/bin/sh\nprintf "%s" "$0"\n', { mode: 0o755 });
+    const options = { cwd, env, encoding: 'utf8' };
+    assert.equal(execFileSync('/bin/bash', ['find-codex.sh'], options).trim(), cli);
+    assert.equal(execFileSync('./codex-mermaid', ['--version'], options), cli);
+  }
 });
 
 test('本地市场迁移保留旧目录，重装幂等，失败回滚，拒绝替换共享市场', t => {

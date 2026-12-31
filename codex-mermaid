@@ -1,15 +1,16 @@
 #!/bin/zsh -f
+codex_bin=$(/bin/bash "$0:A:h/find-codex.sh") || exit 1
 # Only interactive iTerm2 sessions need a title monitor.
 if [[ $TERM_PROGRAM != iTerm.app || -z $ITERM_SESSION_ID || -n $TMUX || ! -t 0 || ! -t 1 ]] ||
    ! (( $+commands[node] )); then
-  exec codex "$@"
+  exec "$codex_bin" "$@"
 fi
 case "$1" in
   exec|e|review|plugin|app|app-server|mcp|debug|login|logout|features|completion|sandbox|update|help|--help|-h|--version|-V)
-    exec codex "$@" ;;
+    exec "$codex_bin" "$@" ;;
 esac
 node "$0:A:h/history.mjs" --watch </dev/null >/dev/null 2>&1 &
 watcher=$!
 trap 'kill "$watcher" 2>/dev/null; wait "$watcher" 2>/dev/null' EXIT
-command codex -c 'tui.terminal_title=["thread-id","activity","thread-name","project-name"]' "$@"
+"$codex_bin" -c 'tui.terminal_title=["thread-id","activity","thread-name","project-name"]' "$@"
 exit $?
