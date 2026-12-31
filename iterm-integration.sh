@@ -28,7 +28,7 @@ home, script, node = sys.argv[1:]
 command = shlex.join(['/usr/bin/env', 'CODEX_HOME=' + home, '/usr/bin/python3', '-IB', script, node])
 print('do shell script ' + json.dumps(command + ' </dev/null >/dev/null 2>&1 &', ensure_ascii=False))
 PY
-if [[ "$(/usr/bin/osascript -e 'application "iTerm2" is running')" == true ]]; then
+if [[ "$(/usr/bin/osascript -e 'application id "com.googlecode.iterm2" is running')" == true ]]; then
   /usr/bin/osascript "$target"
   for _ in {1..40}; do
     if [[ -s "$pidfile" ]]; then

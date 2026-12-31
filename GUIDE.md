@@ -2,7 +2,7 @@
 
 ## 安装与授权
 
-仅支持 macOS 本机的 iTerm2（默认路径）。需要 Node.js 20+、npm、支持插件和 Hooks 的 Codex CLI，以及包含 Swift 和 Python 3 的 Xcode 命令行工具。
+仅支持 macOS 本机的 iTerm2（开启 Python API）。需要 Node.js 20+、npm、支持插件和 Hooks 的 Codex CLI，以及包含 Swift 和 Python 3 的 Xcode 命令行工具。安装程序自动查找 iTerm2，无需单独安装 `it2`。
 
 - **npx** 安装到 `~/.local/share/FlowPop`。重跑 `npx github:yuhan76/FlowPop` 即可更新。
 - **ZIP 或源码** 在解压目录或仓库根目录运行 `./install.sh`，并保留该目录。下文的安装路径也要换成这个目录。
@@ -45,7 +45,7 @@
 
 插件在恢复或派生会话的 SessionStart 事件，以及最终回复含图的 Stop 事件中，按钩子提供的 transcript_path 读取助手消息。只提取 Mermaid 代码块，跳过用户消息、工具输出和重复的完成事件。插件通过 iTerm2 的 AppleScript 接口定位启动 Codex 的会话。缺少有效的会话 ID 时会跳过，不会改用当前前台窗口。
 
-Stop 钩子优先用启动器标题中的会话 ID 定位。普通 `codex` 的标题通常没有 ID，多个窗口也可能同名。此时插件用系统的 `lsof` 和 iTerm2 的 `it2` 将 Codex 进程对应到分屏，并在本机核对本次回复与终端收到的文字。它只检查这些进程打开的、最近 15 秒内更新的 `$CODEX_HOME/log/tui` 日志，每个最多读取末尾 1 MiB，不保存日志内容。仅在唯一匹配时发送预览。如果终端日志关闭、格式变化、回复过长或多个分屏同时收到相同内容，可能跳过预览。
+Stop 钩子优先用启动器标题中的会话 ID 定位。普通 `codex` 的标题通常没有 ID，多个窗口也可能同名。此时插件用系统的 `lsof` 和 iTerm2 的 `it2` 或 Python API 将 Codex 进程对应到分屏，并在本机核对本次回复与终端收到的文字。它只检查这些进程打开的、最近 15 秒内更新的 `$CODEX_HOME/log/tui` 日志，每个最多读取末尾 1 MiB，不保存日志内容。仅在唯一匹配时发送预览。如果终端日志关闭、格式变化、回复过长或多个分屏同时收到相同内容，可能跳过预览。
 
 图表源码在 `PLUGIN_DATA` 下按 iTerm2 会话临时存放，预览进程读取后删除。异常中断可能留下临时文件。预览使用本地 Mermaid、非持久化 WebKit 页面和 iTerm2 内联图片协议。页面禁用外部资源加载，不向在线渲染服务发送图表。
 

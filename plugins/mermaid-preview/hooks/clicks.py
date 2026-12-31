@@ -8,8 +8,10 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'python'))
 import iterm2
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from iterm_bridge import resources
+
 MARKER = 'codex-mermaid-preview:click'
-DEFAULTS = '/Applications/iTerm.app/Contents/Resources/SmartSelectionRules.plist'
 
 
 async def install(connection):
@@ -23,7 +25,12 @@ async def install(connection):
 async def apply_rules(pane, args, entries):
     original = (await pane.async_get_profile()).smart_selection_rules
     if original is None:
-        with open(DEFAULTS, 'rb') as plist:
+        defaults = resources() / 'SmartSelectionRules.plist'
+        if not defaults.is_file():
+            # 无法读取系统默认规则时保留原配置，交给常驻监听处理点击。
+            await pane.async_set_variable('user.mermaidClickThread', args[-2] if args else '')
+            return
+        with defaults.open('rb') as plist:
             original = plistlib.load(plist)['Rules']
     rules = [rule for rule in original if rule.get('notes') != MARKER]
     for pattern, digest in entries:

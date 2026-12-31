@@ -1,7 +1,7 @@
 #!/bin/zsh -f
 # Only interactive iTerm2 sessions need a title monitor.
 if [[ $TERM_PROGRAM != iTerm.app || -z $ITERM_SESSION_ID || -n $TMUX || ! -t 0 || ! -t 1 ]] ||
-   [[ ! -x /Applications/iTerm.app/Contents/Resources/utilities/it2 ]] || ! (( $+commands[node] )); then
+   ! (( $+commands[node] )); then
   exec codex "$@"
 fi
 case "$1" in

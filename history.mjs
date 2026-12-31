@@ -27,14 +27,15 @@ async function show(prefix, automatic) {
 }
 
 async function watch() {
-  const it2 = spawn('/Applications/iTerm.app/Contents/Resources/utilities/it2',
-    ['monitor', 'variable', 'session.terminalWindowName', '--session', env.ITERM_SESSION_ID.split(':').at(-1)]);
-  const stop = () => { it2.kill(); process.exit(); };
+  const script = fileURLToPath(new URL('plugins/mermaid-preview/hooks/iterm_bridge.py', import.meta.url));
+  const monitor = spawn('/usr/bin/python3', ['-IB', script, '--watch', env.ITERM_SESSION_ID.split(':').at(-1)]);
+  const stop = () => { monitor.kill(); process.exit(); };
   process.on('SIGTERM', stop);
   process.on('SIGHUP', stop);
   let last;
-  for await (const line of createInterface({ input: it2.stdout })) {
-    const title = /^(?:Current value|Changed to): "(.+)"$/.exec(line)?.[1];
+  for await (const line of createInterface({ input: monitor.stdout })) {
+    if (!line.startsWith('"')) continue;
+    const title = JSON.parse(line);
     const prefix = title && threadPrefix(title);
     if (!prefix || prefix === last) continue;
     last = prefix;

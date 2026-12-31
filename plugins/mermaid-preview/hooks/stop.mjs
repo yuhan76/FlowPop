@@ -140,9 +140,8 @@ export function matchingPane(sessions, threadId, original, message, home) {
 }
 
 function livePanes() {
-  const list = execFileSync('/Applications/iTerm.app/Contents/Resources/utilities/it2',
-    ['session', 'list', '--json', '--format', '\\(user.mermaidClickThread)|\\(user.mermaidTarget)|\\(user.mermaidThread)|\\(user.mermaidSource)\\(session.jobName)|\\(session.terminalWindowName)'],
-    { encoding: 'utf8', timeout: 4000 });
+  const bridge = fileURLToPath(new URL('iterm_bridge.py', import.meta.url));
+  const list = execFileSync('/usr/bin/python3', ['-IB', bridge, '--list'], { encoding: 'utf8', timeout: 7000 });
   return JSON.parse(list).map(pane => {
     const [clickThread, target, thread, ...title] = pane.formatted.split('|');
     return { ...pane, clickThread, target: target || 'pending', thread, formatted: title.join('|') };

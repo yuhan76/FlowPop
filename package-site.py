@@ -16,7 +16,7 @@ files = [Path(p) for p in ['.agents/plugins/marketplace.json', 'install.sh', 're
                           'test/example.md', 'test/preview.test.mjs']]
 files.extend(base / p for p in ['.codex-plugin/plugin.json', 'package.json', 'package-lock.json',
              'WebKit.swift', 'diagram.js', 'cache.mjs', 'render.mjs', 'viewer.mjs', 'hooks/hooks.json',
-             'hooks/clicks.py', 'hooks/clicks.mjs', 'hooks/stop.mjs', 'hooks/terminal.mjs', 'hooks/split.applescript'])
+             'hooks/iterm_bridge.py', 'hooks/clicks.py', 'hooks/clicks.mjs', 'hooks/stop.mjs', 'hooks/terminal.mjs', 'hooks/split.applescript'])
 with ZipFile(archive, 'w', ZIP_DEFLATED) as package:
     for path in files:
         package.write(path, 'FlowPop' / path)

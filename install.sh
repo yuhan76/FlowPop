@@ -5,7 +5,7 @@ for tool in node npm codex swiftc; do
   command -v "$tool" >/dev/null || { echo "找不到 $tool" >&2; exit 1; }
 done
 node -e 'if (+process.versions.node.split(".")[0] < 20) throw Error("需要 Node.js 20 或更高版本")'
-[[ -x /Applications/iTerm.app/Contents/Resources/utilities/it2 ]] || { echo "找不到 iTerm2 自带的 it2" >&2; exit 1; }
+/usr/bin/python3 -IB plugins/mermaid-preview/hooks/iterm_bridge.py --check
 swiftc plugins/mermaid-preview/WebKit.swift -o plugins/mermaid-preview/webkit-renderer
 
 npm ci --prefix plugins/mermaid-preview --ignore-scripts --no-audit --no-fund --prefer-offline

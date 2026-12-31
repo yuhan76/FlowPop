@@ -15,7 +15,7 @@ test('npm 入口与下载包版本一致，安装时不覆盖同名目录', t =>
   const options = { cwd, env: { ...process.env, HOME: home }, encoding: 'utf8' };
   assert.equal(execFileSync(process.execPath, ['flowpop.mjs', '--version'], options).trim(), version);
   const zip = 'site/FlowPop.zip';
-  for (const file of ['install.sh', 'register.mjs', 'iterm-integration.sh']) {
+  for (const file of ['install.sh', 'register.mjs', 'iterm-integration.sh', 'plugins/mermaid-preview/hooks/iterm_bridge.py']) {
     assert.equal(execFileSync('unzip', ['-p', zip, 'FlowPop/' + file], options), readFileSync(new URL(file, cwd), 'utf8'));
   }
   const blocked = spawnSync(process.execPath, ['flowpop.mjs'], options);
@@ -69,4 +69,40 @@ test('本地市场迁移保留旧目录，重装幂等，失败回滚，拒绝�
   writeFileSync(join(root, manifest), JSON.stringify(data));
   assert.match(install(old).stderr, /已保留原配置/);
   assert.equal(current(), root);
+});
+
+test('非默认目录的 iTerm2 缺少 it2 或不支持会话列表时，改用 Python API', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'FlowPop 旧版 '));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const script = join(dir, 'hooks/iterm_bridge.py');
+  cpSync(new URL('../plugins/mermaid-preview/hooks/iterm_bridge.py', import.meta.url), script);
+  const app = join(dir, 'iTerm2.app');
+  const utilities = join(app, 'Contents/Resources/utilities');
+  mkdirSync(utilities, { recursive: true });
+  mkdirSync(join(dir, 'python'));
+  writeFileSync(join(dir, 'python/iterm2.py'), `
+from types import SimpleNamespace as Obj
+import asyncio, json
+def run_until_complete(main):
+    asyncio.run(main(None))
+async def async_get_app(connection):
+    return Obj(windows=[Obj(tabs=[Obj(tab_id='1',sessions=[Obj(session_id='pane')])])])
+async def async_variable(connection, sid, gets):
+    variables = {'tty':'/dev/ttys001','user.mermaidThread':'thread','jobName':'codex','terminalWindowName':'项目 | 任务'}
+    return Obj(variable_response=Obj(values=[json.dumps(variables.get(k)) for k in gets]))
+rpc = Obj(async_variable=async_variable)
+`);
+  const run = mode => execFileSync('/usr/bin/python3', ['-IB', '-c', `
+import sys, subprocess, runpy
+app = sys.argv[1]
+check = subprocess.check_output
+subprocess.check_output = lambda cmd, **kw: app if cmd[0] == '/usr/bin/osascript' else check(cmd, **kw)
+sys.argv = sys.argv[2:]
+runpy.run_path(sys.argv[0], run_name='__main__')
+`, app, script, mode], { encoding: 'utf8' });
+  run('--check');
+  const expected = [{ id: 'pane', tab_id: '1', tty: '/dev/ttys001', formatted: '||thread|codex|项目 | 任务' }];
+  assert.deepEqual(JSON.parse(run('--list')), expected);
+  writeFileSync(join(utilities, 'it2'), '#!/bin/sh\necho "[{}]"\n', { mode: 0o755 });
+  assert.deepEqual(JSON.parse(run('--list')), expected);
 });

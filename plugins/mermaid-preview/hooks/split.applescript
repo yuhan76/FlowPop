@@ -2,8 +2,8 @@ on run argv
     set sourceID to item 1 of argv
     set viewerCommand to item 2 of argv
     set token to item 3 of argv
-    if application "iTerm2" is not running then return ""
-    tell application "iTerm2"
+    if application id "com.googlecode.iterm2" is not running then return ""
+    tell application id "com.googlecode.iterm2"
         repeat with w in windows
             repeat with t in tabs of w
                 if sourceID is in (unique ID of sessions of t) then
