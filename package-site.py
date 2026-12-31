@@ -21,7 +21,7 @@ with ZipFile(archive, 'w', ZIP_DEFLATED) as package:
     for path in files:
         package.write(path, 'FlowPop' / path)
     readme = Path('README.md').read_text()
-    readme = re.sub(r'!\[.*?\]\(preview.png\)', '![发布流程渲染示例](example.png)', readme)
+    readme = readme.replace('(preview.png)', '(example.png)')
     package.writestr('FlowPop/README.md', readme)
     package.write('site/example.png', 'FlowPop/example.png')
 page = Path('site/index.html')
