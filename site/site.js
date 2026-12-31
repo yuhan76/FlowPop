@@ -1,19 +1,12 @@
 const $ = (selector, root = document) => root.querySelector(selector);
 const terminal = $('#terminal');
-const graph = $('.graph');
 const prefersStill = matchMedia('(prefers-reduced-motion: reduce)');
-function animate(node, frames, duration) {
-  if (!prefersStill.matches) node.animate(frames, { duration, easing: 'ease-out' });
-}
-
 for (const button of document.querySelectorAll('[aria-haspopup="dialog"]')) {
   const dialog = document.getElementById(button.getAttribute('aria-controls'));
   button.onclick = () => {
     dialog.showModal();
-    syncPlayback();
     dialog.querySelector('form + div').scrollTop = 0;
   };
-  dialog.onclose = syncPlayback;
   dialog.onclick = event => {
     if (event.target !== dialog) return;
     const box = dialog.getBoundingClientRect();
@@ -38,53 +31,11 @@ for (const snippet of document.querySelectorAll('.snippet')) {
   };
 }
 
-function openPreview(open) {
-  terminal.classList.toggle('closed', !open);
-  graph.classList.remove('zoom');
-  graph.scrollTo(0, 0);
-  $('#zoom').setAttribute('aria-pressed', 'false');
-  if (open) animate(graph, [{ opacity: 0, transform: 'translateY(9px)' }, { opacity: 1 }], 320);
-}
-function zoom() {
-  const on = graph.classList.toggle('zoom');
-  $('#zoom').setAttribute('aria-pressed', String(on));
-  graph.scrollTo(on ? (graph.scrollWidth - graph.clientWidth) / 2 : 0, 0);
-}
-$('.mobile-open').onclick = $('.code').onclick = () => {
-  stopDemo();
-  openPreview(true);
-};
-$('#hide').onclick = () => { stopDemo(); openPreview(false); $('.code').focus({preventScroll:true}); };
-$('#zoom').onclick = () => { stopDemo(); zoom(); };
-
-document.addEventListener('keydown', e => {
-  if ($('dialog[open]')) return;
-  if (e.target === terminal && e.code === 'Space') {
-    e.preventDefault();
-    if (e.repeat) return;
-    if (!sequence.length) return playScene('raw');
-    playing = !playing;
-    return syncPlayback();
-  }
-  if (!terminal.contains(document.activeElement) || e.metaKey || e.ctrlKey || e.altKey || terminal.classList.contains('closed')) return;
-  if (e.key.toLowerCase() === 'w') $('#zoom').click();
-  if (e.key.toLowerCase() === 'q') $('#hide').click();
-});
 const source = $('.source');
 const result = $('.result');
 const pointer = $('.pointer');
 const lines = [...document.querySelectorAll('code.raw > span')];
 let sequence = [];
-let playing = false;
-
-function syncPlayback() {
-  const paused = !playing || document.hidden || $('dialog[open]');
-  for (const animation of sequence) {
-    if (animation.playState === 'finished') continue;
-    if (paused) animation.pause();
-    else if (animation.playState === 'paused') animation.play();
-  }
-}
 
 function stopDemo() {
   for (const animation of sequence) {
@@ -92,21 +43,14 @@ function stopDemo() {
     animation.cancel();
   }
   sequence = [];
-  playing = false;
   terminal.classList.remove('sequence');
-  syncPlayback();
 }
 
-// 每一轮只保留当前案例的动画。共用浏览器时间线，切换标签页或打开弹窗时一同暂停。
+// 每一轮只保留当前案例的动画。
 function playScene(mode) {
   stopDemo();
   terminal.dataset.case = mode;
-  source.scrollTop = 0;
-  terminal.classList.remove('closed');
   terminal.classList.add('sequence');
-  graph.classList.remove('zoom');
-  graph.scrollTo(0, 0);
-  $('#zoom').setAttribute('aria-pressed', 'false');
   const raw = mode === 'raw';
   const duration = 8800;
   const at = ms => ms / duration;
@@ -157,11 +101,8 @@ function playScene(mode) {
   reveal(result, {transform:'translateX(100%)',visibility:'hidden'}, {transform:'translateX(0)',visibility:'visible'});
   const scene = track($('.code'), [{opacity:1,offset:at(8410)}, {opacity:0}]);
   scene.onfinish = () => playScene(raw ? 'ascii' : 'raw');
-  playing = true;
-  syncPlayback();
 }
 
-document.addEventListener('visibilitychange', syncPlayback);
 prefersStill.addEventListener('change', () => prefersStill.matches ? stopDemo() : playScene('raw'));
 if (!prefersStill.matches) playScene('raw');
 

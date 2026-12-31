@@ -45,13 +45,13 @@
     </div>
     <div id="demo" class="demo">
       <div class="scenery" aria-hidden="true"><canvas id="land"></canvas></div>
-      <div class="terminal" id="terminal" data-case="raw" tabindex="0" role="region" aria-keyshortcuts="Space" aria-label="FlowPop 分屏交互演示，按空格键暂停或继续">
+      <div class="terminal" id="terminal" data-case="raw" role="img" aria-label="FlowPop 演示如何按住 ⌘ 单击 Mermaid 源码或字符图，在右侧分屏查看流程图。">
         <div class="titlebar" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="panes">
           <div class="source">
-            <div class="pane-heading"><b><span class="prompt-icon" aria-hidden="true">❯_</span> Codex CLI</b><button class="mobile-open">查看预览 →</button></div>
+            <div class="pane-heading"><b><span class="prompt-icon" aria-hidden="true">❯_</span> Codex CLI</b></div>
             <div class="request"><span>›</span> <span class="ascii">画出强化学习中模型的训练流程</span><span class="raw">画出从代码提交到灰度发布的流程</span></div>
-            <button class="code" aria-label="模拟按住 Command 单击，打开右侧流程图" title="点击查看分屏预览">
+            <div class="code">
               <span class="warning raw">This Mermaid diagram doesn't fit the current terminal width.</span>
               <code class="raw"><span><b>flowchart</b> TD</span>
 <span>  A([提交代码]) <i>--&gt;</i> B[代码审查]</span>
@@ -86,13 +86,11 @@
                 <span class="nodes"><span>回答 1</span><span>回答 2</span><span>回答 3</span><span>回答 4</span></span>
               </span>
               <span class="pointer" aria-hidden="true"><i class="ripple"></i><svg viewBox="0 0 28 31"><path d="M3 2 25 18 14 19 9 29Z"/></svg><span>⌘ + 单击</span></span>
-            </button>
+            </div>
           </div>
           <div class="result">
-            <div class="pane-heading"><b><img src="mark.svg" width="18" height="18" alt="">FlowPop</b>
-              <div class="keys"><button id="zoom" title="放大或还原流程图"><kbd>W</kbd> 缩放</button><button id="hide" title="关闭预览"><kbd>Q</kbd><span class="desktop-close">关闭</span><span class="mobile-close">查看原文</span></button></div>
-            </div>
-            <div class="graph" tabindex="0" aria-label="流程图预览，可按 W 缩放，Q 关闭">
+            <div class="pane-heading"><b><img src="mark.svg" width="18" height="18" alt="">FlowPop</b></div>
+            <div class="graph">
               <svg class="chart ascii" viewBox="0 0 532 332" role="img" aria-label="训练题目输入当前模型，四个回答汇总评分，计算优势并更新参数，再回到当前模型。">
                 <g stroke="#acb7c9" stroke-width="1.6" fill="none" marker-end="url(#tip)">
                   <path d="M135 26H181"/>
