@@ -6,9 +6,11 @@ for tool in node npm; do
   command -v "$tool" >/dev/null || fail "Missing $tool. Install Node.js 20 or newer with npm."
 done
 node -e 'process.exit(+process.versions.node.split(".")[0] < 20 ? 1 : 0)' || fail 'FlowPop requires Node.js 20 or newer.'
-codex_bin=$(/bin/bash ./find-codex.sh)
-"$codex_bin" plugin add --help >/dev/null && "$codex_bin" plugin marketplace add --help >/dev/null ||
-  fail "Update Codex CLI to a version with plugin support ($codex_bin)."
+codex_bin=$(/bin/bash ./find-codex.sh 2>/dev/null || true)
+if [[ -n "$codex_bin" ]] && ! { "$codex_bin" plugin add --help && "$codex_bin" plugin marketplace add --help; } >/dev/null 2>&1; then
+  echo 'Codex plugins are unavailable. Command-click previews still work in iTerm2.' >&2
+  codex_bin=''
+fi
 /usr/bin/xcrun --find swiftc >/dev/null || fail 'Install Xcode Command Line Tools with xcode-select --install.'
 /usr/bin/python3 -IB -c 'import sys, pip; sys.exit(sys.version_info < (3, 9))' ||
   fail 'Update Xcode Command Line Tools. FlowPop needs /usr/bin/python3 (3.9 or newer) with pip.'
@@ -41,7 +43,7 @@ fi
 /usr/bin/python3 -IB - "$codex_bin" "$stage" "$dest" <<'PY'
 import fcntl, os, sys
 from pathlib import Path
-home = Path(os.environ.get('CODEX_HOME') or Path.home() / '.codex')
+home = Path.home() / 'Library/Application Support/FlowPop'
 home.mkdir(parents=True, exist_ok=True)
 lock = (home / '.flowpop-install.lock').open('a')
 try:
@@ -51,4 +53,6 @@ except BlockingIOError:
 os.set_inheritable(lock.fileno(), True)
 os.execvp('node', ['node', 'register.mjs', *sys.argv[1:]])
 PY
-echo "Restart Codex in iTerm2 and run /hooks to review and trust FlowPop's SessionStart and Stop hooks."
+if [[ -n "$codex_bin" ]]; then
+  echo "For automatic previews in Codex, restart Codex and run /hooks to review and trust FlowPop's SessionStart and Stop hooks."
+fi

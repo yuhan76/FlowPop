@@ -15,7 +15,7 @@ test('npm 入口与下载包版本一致，安装时不覆盖同名目录', t =>
   const options = { cwd, env: { ...process.env, HOME: home }, encoding: 'utf8' };
   assert.equal(execFileSync(process.execPath, ['flowpop.mjs', '--version'], options).trim(), version);
   const zip = 'site/FlowPop.zip';
-  for (const file of ['install.sh', 'find-codex.sh', 'codex-mermaid', 'register.mjs', 'iterm-integration.sh', 'plugins/mermaid-preview/hooks/iterm_bridge.py']) {
+  for (const file of ['install.sh', 'find-codex.sh', 'codex-mermaid', 'register.mjs', 'iterm-integration.sh', 'plugins/mermaid-preview/hooks/iterm_bridge.py', 'plugins/mermaid-preview/hooks/screen.mjs', 'resume.mjs', 'watch.py']) {
     assert.equal(execFileSync('unzip', ['-p', zip, 'FlowPop/' + file], options), readFileSync(new URL(file, cwd), 'utf8'));
   }
   const blocked = spawnSync(process.execPath, ['flowpop.mjs'], options);
@@ -24,7 +24,7 @@ test('npm 入口与下载包版本一致，安装时不覆盖同名目录', t =>
   assert.deepEqual(readdirSync(target), []);
 });
 
-test('旧版 Codex 不支持插件时，npx 预检失败且不覆盖旧文件', t => {
+test('Node.js 版本过低时，npx 预检失败且不覆盖旧文件', t => {
   const home = realpathSync(mkdtempSync(join(tmpdir(), 'FlowPop 旧版本 ')));
   t.after(() => rmSync(home, { recursive: true, force: true }));
   const base = join(home, '.local/share');
@@ -33,13 +33,13 @@ test('旧版 Codex 不支持插件时，npx 预检失败且不覆盖旧文件', 
   mkdirSync(manifest, { recursive: true });
   writeFileSync(join(manifest, 'plugin.json'), '{}');
   writeFileSync(join(root, 'install.sh'), 'previous');
-  writeFileSync(join(home, 'codex'), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+  writeFileSync(join(home, 'node'), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
   const result = spawnSync(process.execPath, ['flowpop.mjs'], {
     cwd: new URL('../', import.meta.url), encoding: 'utf8',
     env: { ...process.env, HOME: home, CODEX_HOME: join(home, '.codex'), PATH: home + ':' + process.env.PATH }
   });
   assert.equal(result.status, 1);
-  assert.match(result.stderr, /Update Codex CLI/);
+  assert.match(result.stderr, /Node.js 20/);
   assert.equal(readFileSync(join(root, 'install.sh'), 'utf8'), 'previous');
   assert.deepEqual(readdirSync(base), ['FlowPop']);
 });
@@ -70,6 +70,20 @@ test('安装和启动共用 Codex 路径，优先 PATH，再找用户目录和�
     assert.equal(execFileSync('/bin/bash', ['find-codex.sh'], options).trim(), cli);
     assert.equal(execFileSync('./codex-mermaid', ['--version'], options), cli);
   }
+});
+
+test('没有 Codex 时仅注册通用监听，不运行其他 CLI 或写入 .codex', t => {
+  const home = realpathSync(mkdtempSync(join(tmpdir(), 'FlowPop 无 Codex ')));
+  t.after(() => rmSync(home, { recursive: true, force: true }));
+  const stage = join(home, 'stage'), dest = join(home, 'FlowPop');
+  mkdirSync(stage);
+  cpSync(new URL('../register.mjs', import.meta.url), join(stage, 'register.mjs'));
+  writeFileSync(join(stage, 'iterm-integration.sh'), '#!/bin/sh\npwd > enabled\n', { mode: 0o755 });
+  const result = spawnSync(process.execPath, ['register.mjs', '', stage, dest],
+    { cwd: stage, env: { HOME: home, PATH: home }, encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(readFileSync(join(dest, 'enabled'), 'utf8').trim(), dest);
+  assert.deepEqual(readdirSync(home), ['FlowPop']);
 });
 
 test('本地市场迁移保留旧目录，重装幂等，失败回滚，拒绝替换共享市场', t => {

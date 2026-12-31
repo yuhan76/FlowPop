@@ -21,14 +21,19 @@ export function diagrams(markdown) {
   return blocks;
 }
 
-function assistantBlocks(row) {
+function assistantBlocks(row, claudeId) {
+  if (claudeId) {
+    if (row?.type !== 'assistant' || row.sessionId !== claudeId || row.message?.role !== 'assistant' ||
+        !Array.isArray(row.message.content)) return [];
+    return diagrams(row.message.content.filter(c => c.type === 'text').map(c => c.text).join('\n'));
+  }
   const p = row?.payload;
   if (row?.type !== 'response_item' || p?.type !== 'message' || p.role !== 'assistant' || !Array.isArray(p.content)) return [];
   return diagrams(p.content.filter(c => c?.type === 'output_text').map(c => c.text).join(''));
 }
 
 // 索引只记录含图回复的字节范围和回滚位置，不在磁盘复制对话。
-async function history(path, sessionId, data) {
+async function history(path, sessionId, data, claudeId) {
   const file = await open(path, 'r');
   try {
     const { dev, ino, size, mtimeMs } = await file.stat();
@@ -49,7 +54,7 @@ async function history(path, sessionId, data) {
         if (old.dev === dev && old.ino === ino && old.size <= size && Array.isArray(old.turns)
             && (old.size < size || old.mtimeMs === mtimeMs) && old.tail === await tail(old.size)) {
           for (const [offset, length] of old.ranges) {
-            messages.push(assistantBlocks(JSON.parse(await read(offset, length))));
+            messages.push(assistantBlocks(JSON.parse(await read(offset, length)), claudeId));
           }
           if (old.size === size) return messages.reverse().flat();
           ({ ranges, turns, size: start } = old);
@@ -67,15 +72,15 @@ async function history(path, sessionId, data) {
       let row;
       try { row = JSON.parse(line); } catch { return; }
       const p = row?.payload;
-      if (!p) return;
+      if (!p && !(claudeId && row?.type === 'assistant')) return;
       if (row.type === 'session_meta' && sessionId && (p.id ?? p.session_id) !== sessionId) return false;
-      if (row.type === 'event_msg' && p.type === 'task_started') turns.push(messages.length);
-      if (row.type === 'event_msg' && p.type === 'thread_rolled_back' && p.num_turns > 0) {
+      if (row.type === 'event_msg' && p?.type === 'task_started') turns.push(messages.length);
+      if (row.type === 'event_msg' && p?.type === 'thread_rolled_back' && p.num_turns > 0) {
         const keep = Math.max(0, turns.length - p.num_turns);
         ranges.length = messages.length = turns[keep] ?? 0;
         turns.length = keep;
       }
-      const blocks = assistantBlocks(row);
+      const blocks = assistantBlocks(row, claudeId);
       if (blocks.length) {
         ranges.push([pos, length]);
         messages.push(blocks);
@@ -108,7 +113,7 @@ export async function collect(event, data) {
   if (!current.length && event.hook_event_name !== 'SessionStart') return [];
   if (!event.transcript_path) return current;
   try {
-    const previous = await history(event.transcript_path, event.session_id, data);
+    const previous = await history(event.transcript_path, event.session_id, data, event.claude && event.session_id);
     return [...new Set([...current, ...previous])];
   } catch (error) {
     if (!current.length) throw error;
@@ -168,8 +173,9 @@ export async function openDiagram([id, data, session_id, transcript_path, hash],
   }
   const blocks = await collect({ hook_event_name: 'SessionStart', session_id, transcript_path }, data);
   const index = click ? diagramAt(blocks, click.lines, click.row) : diagramIndex(blocks, hash);
-  if (click?.native && index >= 0 && smartMatch(blocks, index, click)) return;
-  if (index >= 0) await present(id, data, blocks[index], target);
+  if (index < 0) return false;
+  if (!click?.native || !smartMatch(blocks, index, click)) await present(id, data, blocks[index], target);
+  return true;
 }
 
 export async function preview(event, env = process.env) {
@@ -191,7 +197,7 @@ export async function preview(event, env = process.env) {
   return count;
 }
 
-async function present(id, data, source, target) {
+export async function present(id, data, source, target) {
   const blocks = source ? [source] : [];
   const dir = join(data, id);
   if (!blocks.length && !existsSync(dir)) return 0;

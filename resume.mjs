@@ -4,9 +4,10 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { transcript } from './history.mjs';
-import { collect, openDiagram, threadPrefix } from './plugins/mermaid-preview/hooks/stop.mjs';
+import { collect, openDiagram, present, threadPrefix } from './plugins/mermaid-preview/hooks/stop.mjs';
 import { imageCache } from './plugins/mermaid-preview/cache.mjs';
-import { clickRules } from './plugins/mermaid-preview/hooks/clicks.mjs';
+import { screenDiagram } from './plugins/mermaid-preview/hooks/screen.mjs';
+import { clickRules, diagramAt } from './plugins/mermaid-preview/hooks/clicks.mjs';
 
 const uuid = '[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}';
 const resume = new RegExp('^(?:\\S*/)?codex\\s+resume\\s+(' + uuid + ')(?:\\s|$)', 'im');
@@ -38,18 +39,58 @@ export function resolveThread(home, title, commands, now = Date.now(), bound) {
   if (direct && !names.has(direct) && title.includes(' | ')) return direct;
 }
 
+// Claude Code may keep its current JSONL open. Only accept one project transcript
+// belonging to the clicked tty, never the most recent file in another session.
+export function claudeTranscript(files, tty, home) {
+  const prefix = join(home, 'projects') + '/';
+  const paths = new Set();
+  const project = new RegExp('^[^/]+/' + uuid + '\\.jsonl$', 'i');
+  for (const entry of files.split(/^p\d+$/m)) {
+    if (!entry.includes('\nf0\nn' + tty + '\n')) continue;
+    for (const name of entry.split('\n')) {
+      if (name.startsWith('n' + prefix) && project.test(name.slice(prefix.length + 1))) {
+        paths.add(name.slice(1));
+      }
+    }
+  }
+  if (paths.size === 1) return [...paths][0];
+}
+
+async function claudeSource(click) {
+  if (!/^\/dev\/ttys\d+$/.test(click.tty) || !/[│┌╭┬─]/.test(click.lines[click.row])) return;
+  try {
+    const files = execFileSync('/usr/sbin/lsof', ['-nP', '-a', '-c', '/^claude$/', '-Fpn'], { encoding: 'utf8', timeout: 1500 });
+    const path = claudeTranscript(files, click.tty, join(homedir(), '.claude'));
+    if (!path) return;
+    const blocks = await collect({ hook_event_name: 'SessionStart', transcript_path: path,
+      session_id: path.slice(-42, -6), claude: true });
+    return blocks[diagramAt(blocks, click.lines, click.row)];
+  } catch { /* 没有唯一的活动记录时只使用屏幕内容。 */ }
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [pane, tty, title, bound] = process.argv.slice(2);
   if (!/^[a-f0-9-]{36}$/i.test(pane)) process.exit(1);
   const home = process.env.CODEX_HOME || join(homedir(), '.codex');
   const data = join(home, 'plugins/data/mermaid-preview-mermaid-local');
   if (tty === '--at') {
-    if (!new RegExp('^' + uuid + '$', 'i').test(title)) process.exit(1);
     const click = JSON.parse(readFileSync(0, 'utf8'));
-    const dir = join(home, 'sessions');
-    const path = click.path?.startsWith(dir + '/') && !click.path.includes('/../') && click.path.endsWith('-' + title + '.jsonl')
-      && statSync(click.path, { throwIfNoEntry: false })?.isFile() ? click.path : transcript(dir, title)?.transcript_path;
-    if (path) await openDiagram([pane, data, title, path], click);
+    let handled = false;
+    if (title && new RegExp('^' + uuid + '$', 'i').test(title)) {
+      const dir = join(home, 'sessions');
+      try {
+        const path = click.path?.startsWith(dir + '/') && !click.path.includes('/../') && click.path.endsWith('-' + title + '.jsonl')
+          && statSync(click.path, { throwIfNoEntry: false })?.isFile() ? click.path : transcript(dir, title)?.transcript_path;
+        if (path) handled = await openDiagram([pane, data, title, path], click);
+      } catch { /* 历史文件不可用时，仍可直接点击当前输出。 */ }
+    }
+    if (!handled) {
+      const source = await claudeSource(click) || screenDiagram(click);
+      if (source) {
+        const store = statSync(data, { throwIfNoEntry: false })?.isDirectory() ? data : join(homedir(), 'Library/Application Support/FlowPop');
+        await present(pane, store, source, click.target);
+      }
+    }
   } else {
     if (!/^\/dev\/ttys\d+$/.test(tty)) process.exit(1);
     const commands = execFileSync('/bin/ps', ['-ww', '-t', tty.slice(5), '-o', 'args='], { encoding: 'utf8' });

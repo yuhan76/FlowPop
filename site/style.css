@@ -299,7 +299,7 @@ dialog li::marker{color:var(--accent)}
   .terminal[data-case=ascii] .answer{font-size:13px}
 }
 
-/* 输入时是完整的 Codex 窗口。右侧面板只在点击之后进入视口。 */
+/* 输入时是完整的终端窗口。右侧面板只在点击之后进入视口。 */
 .sequence{--left:45%}
 .sequence[data-case=ascii]{--left:50%}
 .sequence .panes{position:relative;overflow:clip}
@@ -321,3 +321,10 @@ html[lang="en"] .nodes{font:500 min(2.7cqi,14px) -apple-system,BlinkMacSystemFon
   html[lang="en"] h1 em{margin-left:auto}
   html[lang="en"] .chart.raw g[text-anchor]{font-size:16px}
 }
+
+.clients{display:flex;justify-content:center;align-items:center;color:#525f77;font:500 clamp(12px,1.08vw,16px)/1.35 var(--mono)}
+.clients span+span::before{content:"·";margin:0 .85em;color:#8d9ab0}
+.clients span:last-child{font-family:system-ui,sans-serif}
+@media(min-height:641px){.demo{margin-top:3.1dvh}}
+@media(max-width:640px){.clients{font-size:clamp(10px,2.8vw,13px)}.clients span+span::before{margin:0 .46em}.clients span:last-child{display:none}}
+@media(max-height:640px){.clients{display:none}}

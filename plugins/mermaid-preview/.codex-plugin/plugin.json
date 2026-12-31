@@ -1,7 +1,7 @@
 {
   "name": "mermaid-preview",
-  "version": "0.7.3",
-  "description": "在 iTerm2 右侧分屏预览 Codex 回复中的 Mermaid 图表。",
+  "version": "0.8.0",
+  "description": "在 iTerm2 右侧分屏预览 CLI 输出的 Mermaid 图表。",
   "hooks": "./hooks/hooks.json",
   "interface": {
     "displayName": "FlowPop",

@@ -3,7 +3,8 @@ set -euo pipefail
 cd -P "$(dirname "$0")"
 target="$HOME/Library/Application Support/iTerm2/Scripts/AutoLaunch/Codex Mermaid Preview.scpt"
 home="${CODEX_HOME:-$HOME/.codex}"
-pidfile="$home/plugins/data/mermaid-preview-mermaid-local/watch.pid"
+pidfile="$HOME/Library/Application Support/FlowPop/watch.pid"
+legacy="$home/plugins/data/mermaid-preview-mermaid-local/watch.pid"
 
 watching() {
   [[ "$1" =~ ^[1-9][0-9]*$ ]] && [[ "$(ps -ww -p "$1" -o command=)" == *" -IB $2/watch.py "* ]]
@@ -24,6 +25,7 @@ stop_watcher() {
   fi
 }
 if [[ "${1:-}" == --remove ]]; then
+  pidfile="$legacy" stop_watcher
   stop_watcher
   rm -f "$target" "$pidfile"
   exit 0
@@ -40,13 +42,14 @@ command = shlex.join(['/usr/bin/env', 'CODEX_HOME=' + home, '/usr/bin/python3', 
 print('do shell script ' + json.dumps(command + ' </dev/null >/dev/null 2>&1 &', ensure_ascii=False))
 PY
 running=$(/usr/bin/osascript -e 'application id "com.googlecode.iterm2" is running')
+pidfile="$legacy" stop_watcher "${1:-}"
 stop_watcher "${1:-}"
 if [[ "$running" == true ]]; then
   /usr/bin/osascript "$tmp/start.scpt"
   for _ in {1..60}; do
     if [[ -s "$pidfile" ]] && watching "$(cat "$pidfile")" "$PWD"; then
       mv -f "$tmp/start.scpt" "$target"
-      echo 'You can now Cmd-click Mermaid diagrams in past Codex sessions to preview them in iTerm2.'
+      echo 'Cmd-click a Mermaid diagram in any CLI to preview it in iTerm2.'
       exit 0
     fi
     sleep 0.25

@@ -1,4 +1,4 @@
-"""Bind Codex previews on resume and resolve Command-clicks in the current pane."""
+"""Resolve Command-clicks in any iTerm2 pane and bind Codex history on resume."""
 import asyncio
 import fcntl
 import json
@@ -14,7 +14,7 @@ from clicks import apply_rules, iterm2
 if os.getpgrp() != os.getpid():
     os.setsid()
 node = sys.argv[1]
-data = Path(os.environ.get('CODEX_HOME', Path.home() / '.codex')) / 'plugins/data/mermaid-preview-mermaid-local'
+data = Path.home() / 'Library/Application Support/FlowPop'
 data.mkdir(mode=0o700, parents=True, exist_ok=True)
 lock = (data / 'watch.pid').open('a+')
 try:
@@ -85,11 +85,12 @@ async def main(connection):
 
     async def click(sid, x, y, effects):
         pane = app.get_session_by_id(sid)
-        if not pane or await pane.async_get_variable('jobName') != 'codex':
+        if not pane or await pane.async_get_variable('user.mermaidSource'):
             return
-        thread = await pane.async_get_variable('user.mermaidClickThread')
+        job = await pane.async_get_variable('jobName')
+        thread = await pane.async_get_variable('user.mermaidClickThread') if job == 'codex' else None
         if not thread or not re.fullmatch(r'[a-f0-9-]{36}', thread):
-            return
+            thread = None
         # mouseInfo 的行号包含已丢弃的历史行数，不含现存滚动区。
         async with iterm2.Transaction(connection):
             info = await pane.async_get_line_info()
@@ -111,7 +112,10 @@ async def main(connection):
                 column = sum(len(line.string_at(i)) for i in range(x))
             except IndexError:
                 column = len(line.string)
-        context = dict(path=paths.get(thread), lines=[s.string for s in lines], row=offset, column=column, native=bool(effects & 4))
+        context = dict(path=paths.get(thread), lines=[s.string for s in lines], row=offset,
+                       wrapped=[not s.hard_eol for s in lines], column=column, native=bool(effects & 4))
+        if job == 'claude':
+            context['tty'] = await pane.async_get_variable('tty')
         # 已连接 iTerm2，复用同标签页的预览时不再启动 it2 枚举全部窗口。
         if pane.tab:
             for other in pane.tab.sessions:
@@ -122,16 +126,14 @@ async def main(connection):
                     context['prefix'] = await pane.async_get_variable('user.mermaidThread')
                     context['title'] = await pane.async_get_variable('terminalWindowName')
                     break
-        if await pane.async_get_variable('user.mermaidClickThread') != thread:
+        if thread and await pane.async_get_variable('user.mermaidClickThread') != thread:
             return
         proc = await asyncio.create_subprocess_exec(
-            node, str(ROOT / 'resume.mjs'), sid, '--at', thread, stdin=asyncio.subprocess.PIPE)
+            node, str(ROOT / 'resume.mjs'), sid, '--at', thread or '', stdin=asyncio.subprocess.PIPE)
         await proc.communicate(json.dumps(context).encode())
 
     # mouseInfo 依次给出列、行、按钮、次数、修饰键、动作掩码、按键状态。
     async def clicked(_, message):
-        if message.identifier not in seen:
-            return
         event = json.loads(message.json_new_value)
         if (isinstance(event, list) and len(event) == 7
                 and event[2:5] == [0, 1, [iterm2.Modifier.COMMAND.value]] and event[6] == 0

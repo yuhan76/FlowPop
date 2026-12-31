@@ -58,22 +58,24 @@ function install() {
   if (stage === root) throw Error('Build directory cannot be the installation directory.');
   const npx = stage === process.cwd();
   if (npx && existsSync(root)) checkOwner(root);
-  const previous = previousRoot();
+  const previous = cli ? previousRoot() : undefined;
   const migrating = previous && (!existsSync(root) || previous.dir !== realpathSync(root));
   const undo = [];
   let registering = false;
   const backup = stage && mkdtempSync(join(npx ? dirname(root) : root, '.flowpop-backup-'));
   try {
     if (stage) activate(stage, root, backup, undo);
-    registering = true;
-    if (migrating) {
-      codex('marketplace', 'remove', market);
-      undo.push(() => run(previous.dir, 'marketplace', 'add', previous.dir));
+    if (cli) {
+      registering = true;
+      if (migrating) {
+        codex('marketplace', 'remove', market);
+        undo.push(() => run(previous.dir, 'marketplace', 'add', previous.dir));
+      }
+      codex('marketplace', 'add', root);
+      if (previous === undefined || migrating) undo.push(() => codex('marketplace', 'remove', market));
+      codex('add', id);
+      if (previous !== null && !previous?.installed) undo.push(() => codex('remove', id));
     }
-    codex('marketplace', 'add', root);
-    if (previous === undefined || migrating) undo.push(() => codex('marketplace', 'remove', market));
-    codex('add', id);
-    if (previous !== null && !previous?.installed) undo.push(() => codex('remove', id));
     execFileSync('./iterm-integration.sh', migrating ? [previous.dir] : [], { cwd: root, stdio: 'inherit' });
   } catch (error) {
     let failed = false;

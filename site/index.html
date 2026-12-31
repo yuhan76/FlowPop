@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f8fafc">
-<meta name="description" data-en-content="Read Mermaid diagrams alongside Codex CLI in iTerm2 on macOS. Open a preview with Command-click, even in past sessions." content="FlowPop 是一款用于 macOS 和 iTerm2 的 Codex CLI 插件。在终端分屏里清晰阅读 Mermaid 流程图，也能回看历史会话。">
-<title data-en="FlowPop — Clear diagrams for Codex CLI">FlowPop — 看清 Codex CLI 里的流程图</title>
+<meta name="description" data-en-content="Command-click Mermaid diagrams in any CLI, from Claude Code to Codex, Gemini CLI and OpenCode. Preview them locally in an iTerm2 split pane on macOS." content="在 macOS 的 iTerm2 里，按住 ⌘ 单击任意 CLI 输出的 Mermaid 图，在右侧分屏本地预览。支持 Claude Code、Codex CLI、Gemini CLI、OpenCode 等。">
+<title data-en="FlowPop — Clear diagrams in any CLI">FlowPop — 看清终端里的流程图</title>
 <link rel="icon" href="flowpop-blue.svg">
 <link rel="stylesheet" href="style.css">
 <script defer src="site.js"></script>
@@ -34,7 +34,8 @@
 <main>
   <section class="hero">
     <div class="intro">
-      <h1><span data-en="Codex CLI diagrams, ">让 Codex CLI 的流程图</span><wbr><em data-en="made clear">清晰可读<svg aria-hidden="true" viewBox="0 0 273 18" preserveAspectRatio="none"><path d="M3 14Q73 1 199 4Q245 5 269 11Q178 5 53 13L14 16L19 13Z" fill="currentColor"/></svg></em></h1>
+      <h1><span data-en="Terminal diagrams, ">让终端里的流程图</span><wbr><em data-en="made clear">清晰可读<svg aria-hidden="true" viewBox="0 0 273 18" preserveAspectRatio="none"><path d="M3 14Q73 1 199 4Q245 5 269 11Q178 5 53 13L14 16L19 13Z" fill="currentColor"/></svg></em></h1>
+      <p class="clients"><span>Claude Code</span><span>Codex CLI</span><span>Gemini CLI</span><span>OpenCode</span><span data-en="and more">更多 CLI</span></p>
     </div>
     <div id="demo" class="demo">
       <div class="terminal" id="terminal" data-case="raw">
@@ -53,10 +54,10 @@
         </div>
         <div class="panes" role="img" aria-label="FlowPop 演示如何按住 ⌘ 单击 Mermaid 源码或字符图，在右侧分屏查看流程图。" data-en-label="Command-click Mermaid code or a text diagram to open a preview in the right pane.">
           <div class="source">
-            <div class="pane-heading"><b><span class="prompt-icon" aria-hidden="true">❯_</span> Codex CLI</b></div>
+            <div class="pane-heading"><b><span class="prompt-icon" aria-hidden="true">❯_</span><span class="raw">Claude Code</span><span class="ascii">Codex CLI</span></b></div>
             <div class="request"><span>›</span> <span class="ascii" data-en="Show the RL training loop">画出强化学习中模型的训练流程</span><span class="raw" data-en="Diagram a canary rollout">画出从代码提交到灰度发布的流程</span></div>
             <div class="code">
-              <span class="warning raw">This Mermaid diagram doesn't fit the current terminal width.</span>
+              <span class="warning raw">⎿  mermaid</span>
               <code class="raw"><span><b>flowchart</b> TD</span>
 <span>  A([<span data-en="Commit">提交代码</span>]) <i>--&gt;</i> B[<span data-en="Review">代码审查</span>]</span>
 <span>  A <i>--&gt;</i> C[<span data-en="Unit tests">单元测试</span>] &amp; D[<span data-en="Scan">安全扫描</span>]</span>
@@ -180,11 +181,12 @@
   <div class="dialog-body">
     <ol>
       <li id="install-command"><h3 data-en="Run this in iTerm2">在 iTerm2 运行</h3></li>
-      <li><h3 data-en="Restart Codex and enter ">重启 Codex，输入 <code>/hooks</code></h3>
-        <p><span data-en="Trust ">信任 </span><code>mermaid-preview@mermaid-local</code><span data-en=" hooks (SessionStart and Stop). Allow iTerm2 control and Python API access when prompted."> 的 SessionStart 和 Stop。按提示授权 iTerm2 控制和 Python API 访问。</span></p>
+      <li><h3 data-en="Allow iTerm2 Python API access">允许 iTerm2 访问 Python API</h3>
+        <p data-en="Command-click Mermaid code or a connected text diagram in any CLI to open the preview.">在任意 CLI 里，按住 ⌘ 单击 Mermaid 源码或带箭头的字符流程图。</p>
       </li>
     </ol>
-    <details><summary data-en="Requirements">环境要求</summary><p data-en="macOS, iTerm2 with the Python API enabled, Codex CLI with plugins and hooks, Node.js 20+, npm, and Xcode Command Line Tools with Swift, Python 3.9+ and pip.">macOS、已开启 Python API 的 iTerm2、支持插件和 Hooks 的 Codex CLI、Node.js 20+、npm、Xcode 命令行工具（Swift、Python 3.9+ 和 pip）。</p></details>
+    <details><summary data-en="Automatic previews in Codex (optional)">Codex 自动预览（可选）</summary><p><span data-en="With a plugin-capable Codex CLI installed, restart Codex and run ">已安装支持插件的 Codex CLI 时，重启 Codex，输入 </span><code>/hooks</code><span data-en=" to review and trust SessionStart and Stop for ">，核对并信任 </span><code>mermaid-preview@mermaid-local</code><span data-en="."> 的 SessionStart 和 Stop。</span></p></details>
+    <details><summary data-en="Requirements">环境要求</summary><p data-en="macOS, iTerm2 with the Python API enabled, Node.js 20+, npm, and Xcode Command Line Tools with Swift, Python 3.9+ and pip.">macOS、已开启 Python API 的 iTerm2、Node.js 20+、npm、Xcode 命令行工具（Swift、Python 3.9+ 和 pip）。</p></details>
     <details><summary data-en="Install from ZIP">用 ZIP 安装</summary><p><a href="FlowPop.zip" download data-en="Download the ZIP">下载 ZIP</a><span data-en=" and run ">，解压后在该目录运行 </span><code>./install.sh</code><span data-en=" in the extracted folder. Keep that folder and follow step 2.">，再按第 2 步授权。请保留解压目录。</span></p></details>
   </div>
 </dialog>
@@ -192,10 +194,10 @@
   <form method="dialog"><h2 id="faq-title" data-en="FAQ">常见问题</h2><button aria-label="关闭常见问题" data-en-label="Close FAQ"><svg><use href="#close"/></svg></button></form>
     <div class="questions">
       <details><summary data-en="How do I open a preview?">怎么打开预览？</summary><p data-en="New diagrams open automatically. To reopen one, Command-click the code or text diagram. Press W to zoom or Q to close.">新图自动打开。回看历史图或重新打开时，按住 ⌘ 单击源码或字符图。预览中按 W 缩放，按 Q 关闭。</p></details>
-      <details><summary data-en="Why won’t a diagram open?">为什么点不开？</summary><p><span data-en="Check ">检查 </span><code>/hooks</code><span data-en=" permissions and click a unique node. Only Mermaid diagrams generated by Codex are supported."> 授权，再点图中特有的节点。只支持 Codex 用 Mermaid 生成的图。</span></p></details>
-      <details><summary data-en="Which terminals work?">支持哪些终端？</summary><p data-en="Only local iTerm2 sessions on macOS. SSH and tmux are unsupported.">仅支持 macOS 本地 iTerm2，暂不支持 tmux 和 SSH。</p></details>
+      <details><summary data-en="Which CLIs work?">支持哪些 CLI？</summary><p data-en="Any CLI in a local iTerm2 pane, including Claude Code, Codex CLI, Gemini CLI and OpenCode. No per-CLI setup. Automatic previews are available in Codex.">本机 iTerm2 里的任意 CLI 都能点击预览，包括 Claude Code、Codex CLI、Gemini CLI 和 OpenCode。无需逐个配置。自动预览仅限 Codex。</p></details>
+      <details><summary data-en="Why won’t a diagram open?">为什么点不开？</summary><p data-en="Check iTerm2 Python API access. If a text diagram is incomplete or ambiguous, ask for the full Mermaid code and Command-click it.">检查 iTerm2 的 Python API 授权。字符图被截断或连线不清时，请让 CLI 输出完整的 Mermaid 源码再点击。</p></details>
       <details><summary data-en="Are diagrams uploaded?">图会上传吗？</summary><p data-en="No. FlowPop reads session and terminal content locally, renders on your Mac and caches up to eight diagrams.">不会。FlowPop 在本机读取会话和终端内容并渲染，最多缓存 8 张图。</p></details>
-      <details><summary data-en="How do I uninstall FlowPop?">如何卸载？</summary><p data-en="Close the preview first. If you used the ZIP, replace the path on the first line with the extracted folder.">先关闭预览。用 ZIP 安装的请将首行路径换成解压目录。</p><pre>cd ~/.local/share/FlowPop
+      <details><summary data-en="How do I uninstall FlowPop?">如何卸载？</summary><p data-en="Close the preview. For ZIP installs, use the extracted folder. The last three lines are only for the Codex plugin.">先关闭预览。ZIP 安装请换成解压目录。仅装了 Codex 插件时才需要最后三行。</p><pre>cd ~/.local/share/FlowPop
 ./iterm-integration.sh --remove
 cli=$(/bin/bash ./find-codex.sh)
 "$cli" plugin remove mermaid-preview@mermaid-local

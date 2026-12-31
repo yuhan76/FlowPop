@@ -13,10 +13,10 @@ assert json.loads(Path('package.json').read_text())['version'] == version
 archive = Path('site/FlowPop.zip')
 files = [Path(p) for p in ['.agents/plugins/marketplace.json', 'install.sh', 'find-codex.sh', 'register.mjs', 'iterm-integration.sh',
                           'GUIDE.md', 'codex-mermaid', 'watch.py', 'resume.mjs', 'history.mjs',
-                          'test/example.md', 'test/preview.test.mjs']]
+                          'test/example.md', 'test/preview.test.mjs', 'test/screen.test.mjs']]
 files.extend(base / p for p in ['.codex-plugin/plugin.json', 'package.json', 'package-lock.json',
              'WebKit.swift', 'diagram.js', 'cache.mjs', 'render.mjs', 'viewer.mjs', 'hooks/hooks.json',
-             'hooks/iterm_bridge.py', 'hooks/clicks.py', 'hooks/clicks.mjs', 'hooks/stop.mjs', 'hooks/terminal.mjs', 'hooks/split.applescript'])
+             'hooks/iterm_bridge.py', 'hooks/clicks.py', 'hooks/clicks.mjs', 'hooks/stop.mjs', 'hooks/terminal.mjs', 'hooks/screen.mjs', 'hooks/split.applescript'])
 with ZipFile(archive, 'w', ZIP_DEFLATED) as package:
     for path in files:
         package.write(path, 'FlowPop' / path)
