@@ -1,0 +1,11 @@
+{
+  "name": "mermaid-preview",
+  "version": "0.7.0",
+  "description": "在 iTerm2 右侧分屏预览 Codex 回复中的 Mermaid 图表。",
+  "hooks": "./hooks/hooks.json",
+  "interface": {
+    "displayName": "FlowPop",
+    "shortDescription": "在 iTerm2 分屏中自动预览 Mermaid",
+    "category": "Productivity"
+  }
+}

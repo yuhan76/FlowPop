@@ -1,0 +1,9 @@
+node_modules/
+.scratch/
+.DS_Store
+plugins/mermaid-preview/python/
+plugins/mermaid-preview/webkit-renderer
+
+/*-site.zip
+*.tgz
+__pycache__/
