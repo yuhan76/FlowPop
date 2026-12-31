@@ -1,6 +1,16 @@
 const $ = (selector, root = document) => root.querySelector(selector);
 const terminal = $('#terminal');
-const prefersStill = matchMedia('(prefers-reduced-motion: reduce)');
+const prefersStill = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+const prefersLight = window.matchMedia?.('(prefers-color-scheme: light)');
+const theme = $('#theme');
+function setLightTheme(light) {
+  terminal.classList.toggle('light', light);
+  theme.setAttribute('aria-pressed', String(light));
+}
+setLightTheme(prefersLight?.matches === true);
+prefersLight?.addEventListener?.('change', event => setLightTheme(event.matches));
+theme.onclick = () => setLightTheme(!terminal.classList.contains('light'));
+
 for (const button of document.querySelectorAll('[aria-haspopup="dialog"]')) {
   const dialog = document.getElementById(button.getAttribute('aria-controls'));
   button.onclick = () => {
@@ -14,18 +24,58 @@ for (const button of document.querySelectorAll('[aria-haspopup="dialog"]')) {
   };
 }
 $('#install-command').append($('.demo .snippet').cloneNode(true));
+const translations = [];
+for (const element of document.querySelectorAll('[data-en]')) {
+  // 只切换文本，保留标题下划线和演示动画所在的节点。
+  const text = element.firstChild;
+  translations.push({ target: text, zh: text.data, en: element.dataset.en });
+}
+for (const [key, attr] of [['label', 'aria-label'], ['title', 'title'], ['content', 'content']]) {
+  for (const element of document.querySelectorAll(`[data-en-${key}]`)) {
+    const target = element.getAttributeNode(attr);
+    translations.push({ target, zh: target.value, en: element.getAttribute(`data-en-${key}`) });
+  }
+}
+
+const languageKey = 'flowpop.language';
+function setLanguage(lang) {
+  document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
+  for (const entry of translations) entry.target.nodeValue = entry[lang];
+  for (const status of document.querySelectorAll('.copy-status')) status.textContent = '';
+}
+
+const url = new URL(location.href);
+let initial = url.searchParams.get('lang');
+if (!initial) {
+  try { initial = localStorage.getItem(languageKey); } catch { /* 隐私模式可能禁用存储 */ }
+}
+if (initial === 'en') setLanguage('en');
+$('#language').onclick = () => {
+  const lang = document.documentElement.lang === 'en' ? 'zh' : 'en';
+  setLanguage(lang);
+  try { localStorage.setItem(languageKey, lang); } catch { /* 当前页仍可切换 */ }
+  if (location.protocol !== 'file:') {
+    url.hash = location.hash;
+    url.searchParams.set('lang', lang);
+    history.replaceState(null, '', url);
+  }
+};
+
 for (const snippet of document.querySelectorAll('.snippet')) {
   const code = $('code', snippet);
   const status = $('.copy-status', snippet);
   let timeout;
   $('button', snippet).onclick = async () => {
+    let copied = true;
     try {
       await navigator.clipboard.writeText(code.textContent);
-      status.textContent = '已复制';
     } catch {
       getSelection().selectAllChildren(code);
-      status.textContent = document.execCommand('copy') ? '已复制' : '已选中，请手动复制';
+      copied = document.execCommand('copy');
     }
+    status.textContent = document.documentElement.lang === 'en'
+      ? (copied ? 'Copied' : 'Selected. Copy manually.')
+      : (copied ? '已复制' : '已选中，请手动复制');
     clearTimeout(timeout);
     timeout = setTimeout(() => status.textContent = '', 2000);
   };
@@ -103,110 +153,5 @@ function playScene(mode) {
   scene.onfinish = () => playScene(raw ? 'ascii' : 'raw');
 }
 
-prefersStill.addEventListener('change', () => prefersStill.matches ? stopDemo() : playScene('raw'));
-if (!prefersStill.matches) playScene('raw');
-
-// 让远山、杉树和太阳始终落在分屏两侧，按视口宽度调整像素大小。
-const landscape = $('#land');
-function drawLandscape() {
-  let seed = 3864;
-  const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-  const size = innerWidth < 640 ? 2 : Math.max(2.3, Math.round(innerWidth / 500 * 2) / 2);
-  const w = landscape.width = Math.round(landscape.clientWidth / size);
-  const h = landscape.height = Math.round(landscape.clientHeight / size);
-  const ctx = landscape.getContext('2d');
-  const rect = (x,y,a,b,c) => {
-    ctx.fillStyle=c;
-    ctx.fillRect(Math.round(x),Math.round(y),Math.round(a),Math.round(b));
-  };
-  // 天际的薄雾
-  const sky = ctx.createLinearGradient(0,h*.12,0,h*.73);
-  sky.addColorStop(0,'#f8fafc00');
-  sky.addColorStop(.42,'#e4ebf3');
-  sky.addColorStop(1,'#b8c7d9');
-  rect(0,0,w,h,sky);
-  const mobile = innerWidth <= 640;
-  const sunX = w*(mobile ? .78 : .897), sunY=h*(mobile ? .219 : .216);
-  const r=Math.round(Math.min(w*.041,h*.078));
-  for(let y=-r;y<=r;y++){
-    if(y>r*.15 && (y%4===0 || (y>r*.6 && y%4===1))) continue;
-    const x=Math.round(Math.sqrt(r*r-y*y));
-    rect(sunX-x,sunY+y,x*2,1,y<0?'#87afed':'#adcafa');
-  }
-  function cloud(x,y,n) {
-    for(let i=0;i<10;i++){
-      const x0 = random()*n*.8;
-      const height = Math.max(1, Math.round(Math.min(x0,n*.82-x0)*random()*.32));
-      rect(x+x0,y-height,random()*n*.24+1,height,'#d8e1ec');
-    }
-    rect(x,y,n,1,'#d8e1ec');
-    rect(x+n*.4,y+3,n*.72,1,'#e1e8f1');
-  }
-  if (!mobile) {
-  cloud(-8,h*.232,w*.127);
-  cloud(w*.147,h*.314,w*.067);
-  cloud(w*.948,h*.19,w*.097);
-  cloud(w*.753,h*.354,w*.101);
-  cloud(-5,h*.369,w*.154);
-  }
-  function bird(x,y,scale,c) {
-    for (const [dx,dy,len] of [[-4,-2,2],[-2,-1,2],[0,0,1],[1,-1,1],[2,-2,2]]) rect(x+dx*scale,y+dy*scale,len*scale,scale,c);
-  }
-  if(mobile) {
-    bird(w*.25,h*.338,1,'#71849d');
-    bird(w*.33,h*.384,1,'#a0afbf');
-  } else {
-  bird(w*.08,h*.186,1,'#71849d');
-  bird(w*.105,h*.16,1,'#a0afbf');
-  bird(w*.125,h*.222,1,'#71849d');
-  }
-  function tree(x,y,height,c) {
-    const width = height*(.12+random()*.1);
-    rect(x,y-height,1,height+1,c);
-    for(let j=2;j<height*.93;j++){
-      const tier = (j % Math.max(3, Math.round(height / 7))) / Math.max(3, Math.round(height / 7));
-      let half = width*(j/height)*(.28 + tier*.85 + random()*.23);
-      rect(x-half,y-height+j,half*2+1,1,c);
-      if(half>2) for(const sign of [-1,1]) {
-        rect(x+sign*half,y-height+j+1,1,1,c);
-        if(random()<.26) rect(x+sign*(half+1),y-height+j+2,1,1,c);
-      }
-    }
-  }
-  function ridge(points,c,trees=0,shade) {
-    const heights=[];
-    function slope(x,y,x2,y2,rough) {
-      if(x2-x<2){heights[x]=Math.round(y);return;}
-      const mid = Math.floor((x+x2)/2);
-      const ym=(y+y2)/2+(random()-.5)*Math.min(rough,25);
-      slope(x,y,mid,ym,rough*.62);
-      slope(mid,ym,x2,y2,rough*.62);
-    }
-    for(let i=1;i<points.length;i++){
-      const [x1,y1]=points[i-1], [x2,y2]=points[i];
-      slope(Math.round(x1*w),(mobile ? .235+y1*.65 : y1)*h,Math.round(x2*w),(mobile ? .235+y2*.65 : y2)*h,(x2-x1)*w*.23);
-    }
-    heights.forEach((y,x)=>{
-      rect(x,y,1,h-y,c);
-      if(shade && x>0 && heights[x-1]<y){
-        for(let i=0;i<random()*20;i++) rect(x-i,y+i,1,1,shade);
-      }
-    });
-    if(trees) for(let x=0;x<w;x+=1+Math.floor(random()*trees*.17)) {
-      tree(x,heights[x]+1,Math.round((.3+random()*.7)*trees),c);
-    }
-    return heights;
-  }
-  ridge([[0,.33],[.055,.404],[.17,.303],[.35,.55],[.66,.55],[.796,.364],[.84,.416],[.947,.293],[1,.37]],'#c9d6e4',0,'#e2ebf4');
-  ridge([[0,.42],[.09,.337],[.175,.454],[.24,.39],[.52,.64],[.75,.43],[.85,.49],[.91,.427],[1,.37]],'#aebfd2',0,'#c4d2e1');
-  ridge([[0,.365],[.115,.51],[.22,.448],[.46,.71],[.66,.55],[.855,.503],[.966,.405],[1,.43]],'#90a5be',4);
-  ridge([[0,.5],[.063,.462],[.192,.626],[.49,.75],[.76,.65],[.86,.555],[.92,.6],[1,.476]],'#7088a4',7);
-  ridge([[0,.53],[.105,.675],[.248,.687],[.56,.86],[.828,.72],[.936,.57],[1,.605]],'#506883',12);
-  ridge([[0,.65],[.06,.7],[.21,.782],[.48,.88],[.835,.762],[.946,.698],[1,.59]],'#384d66',20);
-  const ground=ridge([[0,.734],[.067,.793],[.183,.886],[.59,.96],[.867,.83],[.967,.717],[1,.695]],'#253347',27);
-  for (const [x,a] of [[.013,.26],[.055,.19],[.074,.135],[.118,.24],[.872,.21],[.926,.24],[.967,.18],[.995,.285]]) {
-    tree(Math.round(x*w),ground[Math.round(x*w)]+6,Math.round(h*a),'#253347');
-  }
-  ridge([[0,.87],[.084,.9],[.21,.97],[.75,1],[.938,.886],[1,.84]],'#161e2b',10);
-}
-new ResizeObserver(drawLandscape).observe(landscape);
+prefersStill?.addEventListener?.('change', () => prefersStill.matches ? stopDemo() : playScene('raw'));
+if (!prefersStill?.matches) playScene('raw');
