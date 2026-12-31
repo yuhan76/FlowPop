@@ -25,13 +25,13 @@ async def install(connection):
 async def apply_rules(pane, args, entries):
     original = (await pane.async_get_profile()).smart_selection_rules
     if original is None:
-        defaults = resources() / 'SmartSelectionRules.plist'
-        if not defaults.is_file():
+        try:
+            with (resources() / 'SmartSelectionRules.plist').open('rb') as plist:
+                original = plistlib.load(plist)['Rules']
+        except (RuntimeError, OSError, plistlib.InvalidFileException, KeyError):
             # 无法读取系统默认规则时保留原配置，交给常驻监听处理点击。
             await pane.async_set_variable('user.mermaidClickThread', args[-2] if args else '')
             return
-        with defaults.open('rb') as plist:
-            original = plistlib.load(plist)['Rules']
     rules = [rule for rule in original if rule.get('notes') != MARKER]
     for pattern, digest in entries:
         # iTerm2 会在运行 shell 前展开反斜杠占位符，不允许路径触发替换。

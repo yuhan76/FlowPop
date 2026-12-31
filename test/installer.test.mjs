@@ -24,6 +24,26 @@ test('npm 入口与下载包版本一致，安装时不覆盖同名目录', t =>
   assert.deepEqual(readdirSync(target), []);
 });
 
+test('旧版 Codex 不支持插件时，npx 预检失败且不覆盖旧文件', t => {
+  const home = realpathSync(mkdtempSync(join(tmpdir(), 'FlowPop 旧版本 ')));
+  t.after(() => rmSync(home, { recursive: true, force: true }));
+  const base = join(home, '.local/share');
+  const root = join(base, 'FlowPop');
+  const manifest = join(root, 'plugins/mermaid-preview/.codex-plugin');
+  mkdirSync(manifest, { recursive: true });
+  writeFileSync(join(manifest, 'plugin.json'), '{}');
+  writeFileSync(join(root, 'install.sh'), 'previous');
+  writeFileSync(join(home, 'codex'), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+  const result = spawnSync(process.execPath, ['flowpop.mjs'], {
+    cwd: new URL('../', import.meta.url), encoding: 'utf8',
+    env: { ...process.env, HOME: home, CODEX_HOME: join(home, '.codex'), PATH: home + ':' + process.env.PATH }
+  });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Update Codex CLI/);
+  assert.equal(readFileSync(join(root, 'install.sh'), 'utf8'), 'previous');
+  assert.deepEqual(readdirSync(base), ['FlowPop']);
+});
+
 test('官网和 README 用同一条命令安装默认分支，只在安装指南提供下载', () => {
   const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
   const command = 'npx github:yuhan76/FlowPop';
@@ -75,6 +95,29 @@ test('本地市场迁移保留旧目录，重装幂等，失败回滚，拒绝�
     assert.equal(current(), cwd);
     assert.equal(readFileSync(join(cwd, 'previous'), 'utf8'), previous);
   }
+  // 模拟已更新插件但监听安装失败，检查旧版文件、依赖和注册信息。
+  const stage = join(home, 'stage');
+  cpSync(root, stage, { recursive: true });
+  const dependency = 'plugins/mermaid-preview/node_modules';
+  for (const dir of [root, stage]) {
+    mkdirSync(join(dir, dependency), { recursive: true });
+    writeFileSync(join(dir, dependency, 'marker'), dir);
+  }
+  writeFileSync(join(root, 'custom'), 'keep');
+  writeFileSync(join(stage, 'iterm-integration.sh'), '#!/bin/sh\nexit 23\n');
+  const update = () => spawnSync(process.execPath, ['register.mjs', 'codex', stage, root],
+    { cwd: stage, env, encoding: 'utf8' });
+  assert.notEqual(update().status, 0);
+  assert.equal(readFileSync(join(root, dependency, 'marker'), 'utf8'), root);
+  assert.equal(readFileSync(join(root, 'custom'), 'utf8'), 'keep');
+  assert.equal(current(), root);
+  assert.equal(readdirSync(home).some(name => name.startsWith('.flowpop-backup-')), false);
+  assert.equal(install(root).status, 0);
+  writeFileSync(join(stage, 'iterm-integration.sh'), '#!/bin/sh\nexit 0\n');
+  const retry = update();
+  assert.equal(retry.status, 0, retry.stderr);
+  assert.equal(readFileSync(join(root, dependency, 'marker'), 'utf8'), stage);
+  assert.equal(readFileSync(join(root, 'custom'), 'utf8'), 'keep');
   const file = join(old, manifest);
   const data = JSON.parse(readFileSync(file));
   writeFileSync(file, JSON.stringify({ ...data, name: 'mermaid-local', plugins: [] }));

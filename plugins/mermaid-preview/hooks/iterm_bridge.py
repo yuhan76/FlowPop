@@ -21,9 +21,9 @@ def resources():
         path = subprocess.check_output(['/usr/bin/osascript', '-l', 'JavaScript', '-e', LOCATE],
                                        text=True, timeout=4).strip()
     except (OSError, subprocess.SubprocessError) as error:
-        sys.exit(f'无法定位 iTerm2，请检查 macOS 自动化权限。{error}')
+        raise RuntimeError(f'无法定位 iTerm2，请检查 macOS 自动化权限。{error}') from error
     if not path or not Path(path).is_dir():
-        sys.exit('未找到 iTerm2。请安装并打开 iTerm2，再运行安装命令。')
+        raise RuntimeError('未找到 iTerm2。请安装并打开 iTerm2，再运行安装命令。')
     return Path(path) / 'Contents/Resources'
 
 
@@ -78,11 +78,13 @@ async def watch_title(connection):
 
 
 if __name__ == '__main__':
-    if sys.argv[1] == '--check':
-        resources()
-        sys.exit(0)
-    if sys.argv[1] == '--list' and list_native(resources() / 'utilities/it2'):
-        sys.exit(0)
+    if sys.argv[1] in ('--check', '--list'):
+        try:
+            directory = resources()
+        except RuntimeError as error:
+            sys.exit(str(error))
+        if sys.argv[1] == '--check' or list_native(directory / 'utilities/it2'):
+            sys.exit(0)
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'python'))
     import asyncio
     import iterm2

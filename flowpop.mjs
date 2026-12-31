@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,15 +17,23 @@ if (args.length === 1 && args[0] === '--version') {
   const base = join(homedir(), '.local', 'share');
   const root = join(base, 'FlowPop');
   const archive = fileURLToPath(new URL('site/FlowPop.zip', import.meta.url));
-  if (existsSync(root) && !existsSync(join(root, 'plugins/mermaid-preview/.codex-plugin/plugin.json'))) {
+  const existing = lstatSync(root, { throwIfNoEntry: false });
+  if (existing && (!existing.isDirectory() || existsSync(join(root, '.git')) ||
+      !existsSync(join(root, 'plugins/mermaid-preview/.codex-plugin/plugin.json')))) {
     console.error('目录已被占用，无法安装到 ' + root);
     process.exit(1);
   }
+  let tmp;
   try {
-    execFileSync('/usr/bin/ditto', ['-x', '-k', archive, base], { stdio: 'inherit' });
-    execFileSync('/bin/bash', ['install.sh'], { cwd: root, stdio: 'inherit' });
+    mkdirSync(base, { recursive: true });
+    tmp = mkdtempSync(join(base, '.flowpop-'));
+    execFileSync('/usr/bin/ditto', ['-x', '-k', archive, tmp], { stdio: 'inherit' });
+    execFileSync('/bin/bash', ['install.sh', '--npx'], { cwd: join(tmp, 'FlowPop'), stdio: 'inherit' });
   } catch (error) {
     console.error('FlowPop 安装失败，请检查上方的错误信息。');
+    if (!error.status) console.error(error.message);
     process.exitCode = error.status || 1;
+  } finally {
+    if (tmp) rmSync(tmp, { recursive: true, force: true });
   }
 }

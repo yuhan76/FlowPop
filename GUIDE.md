@@ -2,7 +2,7 @@
 
 ## 安装与授权
 
-仅支持 macOS 本机的 iTerm2（开启 Python API）。需要 Node.js 20+、npm、支持插件和 Hooks 的 Codex CLI，以及包含 Swift 和 Python 3 的 Xcode 命令行工具。安装程序自动查找 iTerm2，无需单独安装 `it2`。
+仅支持 macOS 本机的 iTerm2（开启 Python API）。需要 Node.js 20+、npm、支持插件和 Hooks 的 Codex CLI，以及包含 Swift、Python 3.9+ 和 pip 的 Xcode 命令行工具。安装程序自动查找 iTerm2，无需单独安装 `it2`。
 
 - **npx** 安装到 `~/.local/share/FlowPop`。重跑 `npx github:yuhan76/FlowPop` 即可更新。
 - **ZIP 或源码** 在解压目录或仓库根目录运行 `./install.sh`，并保留该目录。下文的安装路径也要换成这个目录。
@@ -11,7 +11,7 @@
 
 在 iTerm2 中新开 Codex 会话，输入 `/hooks`，查看并信任 `mermaid-preview@mermaid-local` 的 SessionStart 和 Stop 命令。首次使用时，如果 macOS 询问是否允许控制 iTerm2，需允许自动化操作。可让 Codex 在最终回复中用 Mermaid 代码块画出一个流程图。
 
-安装脚本同时将 `Codex Mermaid Preview.scpt` 放入 iTerm2 的 `Scripts/AutoLaunch` 目录，并在 iTerm2 已运行时立即启动。无需手动配置 Smart Selection 或修改 `~/.zshrc`。首次出现 iTerm2 API 的授权提示时，请核对来源是插件的 `watch.py` 或 `clicks.py`。重新运行安装脚本会替换本插件的监听进程。
+安装脚本同时将 `Codex Mermaid Preview.scpt` 放入 iTerm2 的 `Scripts/AutoLaunch` 目录，并在 iTerm2 已运行时立即启动。无需手动配置 Smart Selection 或修改 `~/.zshrc`。首次出现 iTerm2 API 的授权提示时，请核对来源是插件的 `watch.py`、`clicks.py` 或 `iterm_bridge.py`。重新运行安装脚本会替换本插件的监听进程。
 
 ## 点击历史图
 
@@ -82,6 +82,7 @@ PLUGIN_DATA="$PWD/.scratch/demo" node --input-type=module -e '
 ```sh
 cd ~/.local/share/FlowPop
 ./iterm-integration.sh --remove
-codex plugin remove mermaid-preview@mermaid-local
-codex plugin marketplace remove mermaid-local
+cli=$(/bin/bash ./find-codex.sh)
+"$cli" plugin remove mermaid-preview@mermaid-local
+"$cli" plugin marketplace remove mermaid-local
 ```
